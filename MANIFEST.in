@@ -1,7 +1,7 @@
-include cellstine.py CHANGELOG.md CITATION.cff USAGE_GUIDE.md
+include cellstine.py AGENTS.md CHANGELOG.md CITATION.cff NOTICE USAGE_GUIDE.md
 include tools/*.py
 include tests/conftest.py
-recursive-include docs *.md *.png
+recursive-include docs *.md *.png *.pdf *.tex *.py
 prune docs/development
 recursive-include input/examples *.vasp
 recursive-include benchmarks *.py

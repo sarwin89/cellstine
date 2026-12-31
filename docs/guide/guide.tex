@@ -1,0 +1,272 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{verbatim}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={CELLSTINE 3.1.0: a short guide},pdfauthor={Sarwin Chandran},
+  pdfsubject={Commensurate moire cells, surfaces, interfaces, adsorbates and defects}}
+\graphicspath{{../images/}}
+\definecolor{rule}{HTML}{257DE0}
+\definecolor{shade}{HTML}{F4F6F9}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\newenvironment{shell}{\par\small\color{black!85}\verbatim}{\endverbatim}
+\newcommand{\cmd}[1]{\texttt{#1}}
+\newcommand{\Ang}{\text{\AA}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\arraystretch}{1.15}
+\title{\vspace{-12mm}\textbf{CELLSTINE 3.1.0}\\[2pt]\large A short guide to building commensurate moir\'e cells, surfaces,\\ interfaces, adsorbates and point defects}
+\author{Sarwin Chandran\\[1pt]\small\url{https://github.com/sarwin89/cellstine}}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-6mm}
+\begin{center}
+\includegraphics[width=\linewidth]{twisted-bilayer-graphene.png}\\[2pt]
+{\small Twisted bilayer graphene at $3.15^\circ$: one commensurate cell of 1324 atoms, found and built with CELLSTINE.}
+\end{center}
+
+\section{What it is for}
+
+First-principles calculations need periodic cells. For a twisted bilayer, a film on a substrate or a
+defect far from its images, finding a good cell is a problem in itself. CELLSTINE solves it from the
+POSCARs of your materials and writes new POSCARs and KPOINTS files. It needs only Python and NumPy.
+
+In a moir\'e search \textbf{the twist angle is an output}. You state the longest moir\'e vector you can afford
+and the strain you will accept. CELLSTINE returns every commensurate cell within those limits, with its angle,
+size and strain. No grid of angles is scanned, so none can be missed between grid points.
+
+\begin{center}\small
+\begin{tabular}{@{}L{75mm}L{80mm}@{}}
+\toprule
+You want & Command \\ \midrule
+Cells of two twisted or mismatched layers & \cmd{moire search}, then \cmd{moire build} \\
+A slab and its adsorption sites & \cmd{surface build}, \cmd{surface sites} \\
+A strain-matched interface & \cmd{interface match}, then \cmd{interface build} \\
+A molecule on a surface & \cmd{adsorbate place} \\
+Vacancies, substitutions, interstitials, adatoms & \cmd{defect analyse}, then \cmd{defect generate} \\
+Starting images for a nudged-elastic-band run & \cmd{defect path}, \cmd{adsorbate path} \\
+Space group, primitive cell, $k$-mesh, band path & \cmd{symmetry analyse}, \cmd{reduce}, \cmd{kpoints}, \cmd{kpath} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Getting started}
+
+\begin{shell}
+python -m pip install "cellstine[all] @ git+https://github.com/sarwin89/cellstine.git"
+cellstine
+\end{shell}
+
+With no arguments, \cmd{cellstine} asks for one input at a time and shows the full command before it runs
+anything. The rest of this guide gives the commands directly. The example structures (graphene, MoS$_2$, Au and
+CO) are in \cmd{input/examples} of the repository. Every command explains all of its options with \cmd{-{}-help}.
+
+\section{Twisted bilayer graphene}
+
+\cmd{-{}-rigid} allows no strain, so only exact coincidence lattices are listed:
+
+\begin{shell}
+cellstine moire search input/examples/graph.vasp input/examples/graph.vasp \
+    --length 20 --rigid
+\end{shell}
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+idx & twist & moir\'e vector (\Ang) & atoms & $(n,m)$ \\ \midrule
+2 & $21.79^\circ$ & 6.50 & 28 & (2,1) \\
+4 & $13.17^\circ$ & 10.70 & 76 & (3,2) \\
+6 & $9.43^\circ$ & 14.94 & 148 & (4,3) \\
+9 & $7.34^\circ$ & 19.18 & 244 & (5,4) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These are the usual commensurate angles,
+\[
+\cos\theta=\frac{n^2+4nm+m^2}{2(n^2+nm+m^2)},\qquad N=4\,(n^2+nm+m^2).
+\]
+The search prints the path of a \emph{manifest}, a file that records the inputs and every parameter. Pass it on to
+build the cells you choose:
+
+\begin{shell}
+cellstine moire build runs/moire/<run-id>/manifest.json --indexes 2 \
+    --interlayer-distance 3.35 --vacuum 15
+\end{shell}
+
+Near the magic angle, add \cmd{-{}-symmetric}. It keeps only the cells that share the rotation axis of the two
+layers, and it is far faster: 0.2\,s instead of 29\,s for the search below, with the same four cells, including
+11\,164 atoms at $1.08^\circ$.
+
+\begin{shell}
+cellstine moire search input/examples/graph.vasp input/examples/graph.vasp \
+    --length 140 --rigid --symmetric --twist 1.0:1.2
+\end{shell}
+
+\section{Two different layers}
+
+Layers with different lattice constants must be strained. Here each layer may take up to 1\%:
+
+\begin{shell}
+cellstine moire search input/examples/graph.vasp input/examples/mos2.vasp \
+    --length 40 --strain 0.01
+\end{shell}
+
+\begin{center}
+\includegraphics[width=0.66\linewidth]{strain-against-size.png}\\[-2pt]
+{\small Graphene on MoS$_2$: every cell found with moir\'e vectors up to 40\,\Ang.}
+\end{center}
+
+Many cells satisfy the limits, but few are worth computing. The table marks with \cmd{*} each cell for which no
+other is both smaller and less strained. Strain changes gaps, band alignments and valley energies, so compare a few
+marked cells of decreasing strain.
+
+To keep a substrate unstrained and put the whole mismatch into the film, use
+\cmd{-{}-top-strain 0.02 -{}-bottom-strain 0}.
+
+\section{What the handles mean}
+
+\begin{center}\small
+\begin{tabular}{@{}L{44mm}L{112mm}@{}}
+\toprule
+Handle & Meaning \\ \midrule
+\cmd{-{}-length} $L$ & Longest moir\'e lattice vector, in \Ang. The main control of cell size. \\
+\cmd{-{}-strain} $\varepsilon$ & Largest principal strain in \emph{each} layer, as a fraction. Two layers together absorb a mismatch of about $2\varepsilon$. \\
+\cmd{-{}-rigid} & No strain. Use it for twisted homobilayers. \\
+\cmd{-{}-twist 1.0:1.2} & List only this range of $|\theta|$, in degrees. \\
+\cmd{-{}-atoms} $N$ & Largest number of atoms in the cell. \\
+\cmd{-{}-symmetric} & Keep the common three-, four- or sixfold axis. Strain is then biaxial. \\
+\cmd{-{}-interlayer-distance} $d$ & From the highest atom of the bottom layer to the lowest atom of the top layer, in \Ang. \\
+\cmd{-{}-vacuum} & Total empty length along $c$, split equally above and below. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{side-view.png}\\[-2pt]
+{\small Graphene on MoS$_2$ from the side. The interlayer distance is the S--C gap, not a distance from Mo.}
+\end{center}
+
+\textbf{Twist.} Positive angles turn the top layer counter-clockwise relative to the bottom layer. Zero twist means
+that the two input cells are aligned as written in their POSCARs.
+
+\textbf{Strain.} CELLSTINE uses the logarithmic strain $\varepsilon=\ln\lambda$ along the two principal axes, where
+$\lambda$ is the stretch. For small strains this equals the usual engineering strain. Positive values are tensile.
+
+\textbf{Registry.} The layers rotate about the origin of the input cells, with no lateral shift. Two identical
+POSCARs at zero twist give AA stacking; \cmd{moire shift -{}-shift-direct 0.3333333,0.6666667} then gives AB for
+graphene. To twist about a hexagon centre, put the hexagon centre at the origin of both files.
+
+\textbf{Supercell matrices.} Their rows are the two moir\'e vectors in units of each layer's own $\mathbf a$ and
+$\mathbf b$.
+
+\section{Surfaces, adsorbates and interfaces}
+
+Four layers of Au(111) in a $2\times2$ cell, with CO on an fcc hollow site:
+
+\begin{shell}
+cellstine surface build input/examples/Au_Bulk.vasp --miller 111 --layers 4 \
+    --vacuum 15 --repeat-a 2 --repeat-b 2 --output-path output/au111.vasp
+cellstine adsorbate place output/au111.vasp input/examples/co.vasp \
+    --site-type fcc --height 1.3
+\end{shell}
+
+The height is measured to the \emph{lowest atom} of the molecule. A bar in a Miller index is written with \cmd{x}
+after the digit, so \cmd{11x1} is $(1\,\bar1\,1)$. The indices refer to the cell in your file, so start from the
+conventional cell. For an interface, scan surface pairs and then build the match you prefer:
+
+\begin{shell}
+cellstine interface match input/examples/Au_Bulk.vasp input/examples/Au_Bulk.vasp \
+    --bottom-millers 1,1,1 --top-millers 1,0,0 --max-strain 0.03 --length 15
+cellstine interface build --match runs/interface/<run-id>/matches.json \
+    --match-index 1 --gap 2.4
+\end{shell}
+
+\section{Point defects}
+
+\begin{shell}
+cellstine defect analyse input/examples/mos2.vasp
+cellstine defect generate input/examples/mos2.vasp --defect-type vacancy \
+    --original-species S --min-image-distance 12
+\end{shell}
+
+Sites equivalent by symmetry are grouped, and one structure is written for each inequivalent site. The option
+\cmd{-{}-min-image-distance} picks the smallest supercell that keeps the defect at least that far from its images.
+The cells are neutral; charge states and finite-size corrections belong to the calculation that follows.
+
+\section{Reciprocal space}
+
+\begin{shell}
+cellstine symmetry kpoints input/examples/graph.vasp --spacing 0.2 --surface
+cellstine symmetry kpath input/examples/graph.vasp --surface
+\end{shell}
+
+Spacings include the factor $2\pi$, as \cmd{KSPACING} does in VASP. \cmd{-{}-surface} is for monolayers and slabs: the
+mesh gets one point along the vacuum, and the band path stays in the plane, here
+$\Gamma$--M--K--$\Gamma$. A band path through a moir\'e cell follows the moir\'e Brillouin zone, not that of either
+layer.
+
+\section{From Python}
+
+\begin{shell}
+from cellstine import Moire
+
+moire = Moire()
+search = moire.find(top_poscar="graphene.vasp", bottom_poscar="graphene.vasp",
+                    max_length=20.0, top_strain=0.0, bottom_strain=0.0)
+built = moire.make(results_file=str(search.manifest_path), indexes=[2],
+                   interlayer_distance=3.35, vacuum=15.0)
+print(built.artifacts["structures"])
+\end{shell}
+
+\section{How the search works}
+
+A supercell of a layer with basis $A$ is $AM$, with $M$ an integer matrix. Its shape is fixed by its metric, or Gram
+matrix, $G=(AM)^{T}(AM)$, which does not change when the layer is rotated. Two supercells can therefore be brought
+into coincidence by a rotation and a small strain exactly when their Gram matrices are close. With strain limits
+$\varepsilon_t$ and $\varepsilon_b$ in the two layers, the condition is
+\[
+e^{-2(\varepsilon_t+\varepsilon_b)}\,G_t \;\preceq\; G_b \;\preceq\; e^{2(\varepsilon_t+\varepsilon_b)}\,G_t ,
+\]
+where $X\preceq Y$ means that $Y-X$ is positive semidefinite.
+
+CELLSTINE lists the reduced Gram matrices of each layer up to the length limit and joins the two lists on this
+inequality. The twist angle and the principal strains then follow in closed form for each pair. Bilayers that are the
+same structure in another basis are recognised with integer arithmetic, so no tolerance decides whether two entries
+are duplicates. Atoms are placed by enumerating the cosets of the supercell lattice, which gives every atom exactly
+once. A brute-force search kept in the repository is used to check the results.
+
+\section{Before you compute}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The structures are \textbf{unrelaxed}. Distances, heights and the sharing of strain are starting points.
+\item Read the closest contact in the summary, and look at the structure with \cmd{cellstine view}.
+\item Stacks of three or more layers are experimental, and their file format may change.
+\item For strongly skewed bulk cells the surface cell may not be the smallest one. Use the conventional cell.
+\item Keep \cmd{manifest.json} with your data. It is enough to repeat the construction.
+\end{itemize}
+
+\section{Credit}
+
+CELLSTINE was written by \textbf{Sarwin Chandran} and is released under the MIT License. In papers and reports, please
+cite it with the details in \cmd{CITATION.cff} and give the version you used. If you reuse the code, the licence
+requires you to keep its copyright notice. If you build on its design or algorithms, and above all on the core
+architecture described above, please credit Sarwin Chandran as well. The file \cmd{NOTICE} has the details and this
+line to copy:
+
+\begin{quote}\small
+Based on CELLSTINE by Sarwin Chandran (\url{https://github.com/sarwin89/cellstine}).
+\end{quote}
+
+Definitions of every quantity are in \cmd{docs/conventions.md}, and a longer walk through each workflow is in
+\cmd{docs/quickstart.md}. Problems and questions are welcome at
+\url{https://github.com/sarwin89/cellstine/issues}.
+\end{document}

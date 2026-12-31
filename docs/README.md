@@ -3,6 +3,7 @@
 Start here:
 
 - [Tutorial](quickstart.md): every workflow with the example structures
+- [The guide as a PDF](CELLSTINE-guide.pdf), to read or share
 - [Conventions and handles](conventions.md): twist sign, strain, registry, *k*-space and tolerances
 
 One page per task:

@@ -118,15 +118,28 @@ every option.
 
 - [Tutorial](https://github.com/sarwin89/cellstine/blob/main/docs/quickstart.md): each workflow, start to finish
 - [Conventions and handles](https://github.com/sarwin89/cellstine/blob/main/docs/conventions.md)
+- [Guide as a PDF](https://github.com/sarwin89/cellstine/blob/main/docs/CELLSTINE-guide.pdf)
 - [Usage guide](https://github.com/sarwin89/cellstine/blob/main/USAGE_GUIDE.md): all workflows in detail, and the Python interface
 - [Documentation index](https://github.com/sarwin89/cellstine/blob/main/docs/README.md)
+- [AGENTS.md](https://github.com/sarwin89/cellstine/blob/main/AGENTS.md): for AI coding assistants
 - [Changelog](https://github.com/sarwin89/cellstine/blob/main/CHANGELOG.md)
 
-## Citing and reporting problems
+## Credit and citation
 
-If CELLSTINE helps your work, please cite it using
-[CITATION.cff](https://github.com/sarwin89/cellstine/blob/main/CITATION.cff)
-and state the version (`cellstine --version`). Report problems on the
+- **In papers and reports**, cite CELLSTINE using
+  [CITATION.cff](https://github.com/sarwin89/cellstine/blob/main/CITATION.cff)
+  and state the version (`cellstine --version`).
+- **If you reuse the code**, the MIT License requires you to keep its copyright
+  notice.
+- **If you build on the design or algorithms**, especially the core architecture,
+  credit Sarwin Chandran as well.
+  [NOTICE](https://github.com/sarwin89/cellstine/blob/main/NOTICE)
+  explains this and gives a line you can copy. It applies equally when an AI
+  assistant does the work.
+
+## Reporting problems
+
+Report problems on the
 [issue tracker](https://github.com/sarwin89/cellstine/issues), and attach the
 `manifest.json` of the run: it records the inputs and every parameter.
 

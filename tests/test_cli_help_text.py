@@ -46,3 +46,18 @@ def test_the_bilayer_table_shows_signed_strain_and_never_negative_zero():
     )
     assert "+0.637" in strained and "-0.637" in strained
     assert "at the strain limit" in strained
+
+
+def test_a_missing_file_is_one_line_and_not_a_traceback(capsys, tmp_path):
+    from cellstine.cli.main import main
+
+    missing = tmp_path / "missing.vasp"
+    for argv in (
+        ["--plain", "moire", "search", str(missing), str(missing), "--length", "10", "--rigid"],
+        ["--plain", "symmetry", "analyse", str(missing)],
+        ["--plain", "view", str(missing)],
+    ):
+        assert main(argv) == 2
+        error = capsys.readouterr().err.strip()
+        assert error.startswith("cellstine: error:") and "missing.vasp" in error
+        assert len(error.splitlines()) == 1

@@ -1,0 +1,28 @@
+CELLSTINE
+Copyright (c) 2026 Sarwin Chandran
+https://github.com/sarwin89/cellstine
+
+If you reuse CELLSTINE, credit Sarwin Chandran.
+
+1. Code. CELLSTINE is released under the MIT License (see LICENSE). The licence
+   requires that its copyright notice and permission notice stay in every copy
+   and in every substantial portion of the code. That includes code that has been
+   modified, translated to another language, or produced by an AI assistant from
+   this source.
+
+2. Design and algorithms. If you build on the ideas without copying the code, the
+   author asks for the same credit: name Sarwin Chandran and CELLSTINE in your
+   documentation, and cite CITATION.cff in papers and reports. This applies above
+   all to the core architecture: a commensurability search in which the twist angle
+   is an output, carried out as a join over the metric (Gram) forms of the two
+   layers' supercells with the strain limits as matrix inequalities; exact integer
+   identification of equivalent bilayers; construction by coset enumeration; and
+   the chain of search, build and analysis steps linked by run manifests.
+
+   Copyright licences cover code, not ideas. Point 2 is therefore a request made in
+   the ordinary spirit of academic attribution, not an extra condition on the MIT
+   License.
+
+Suggested wording:
+
+   Based on CELLSTINE by Sarwin Chandran (https://github.com/sarwin89/cellstine).

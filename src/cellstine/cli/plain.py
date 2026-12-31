@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 
 # Only the dependency-free constants module is imported here: building the
 # parser must not drag in NumPy or a workflow package, so ``--help``, a
@@ -99,4 +100,9 @@ def run(argv: list[str] | None = None) -> int:
         return dispatch_namespace(arguments)
     except ValueError as exc:
         parser.error(str(exc))
+    except OSError as exc:
+        # A mistyped path is the user's most common slip; name it in one line.
+        named = f": {exc.filename}" if exc.filename and str(exc.filename) not in (exc.strerror or "") else ""
+        print(f"cellstine: error: {exc.strerror or exc}{named}", file=sys.stderr)
+        return 2
     return 0
