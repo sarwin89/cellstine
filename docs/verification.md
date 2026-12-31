@@ -21,9 +21,9 @@ lattices. Each entry is the time and, in brackets, the number of distinct cells 
 | Twisted graphene, 25 Å, no strain | 15 | 0.021 s (15) | 19 s (15) | 51 s (14) | 0.25 s (14) | 55 s (15) | > 600 s |
 | Graphene / hBN, 20 Å, 2% | 41 | 0.027 s (41) | 30 s (41) | 48 s (15) | 0.25 s (11) | 37 s (23) | > 600 s |
 | Graphene / MoS₂, 25 Å, 2% | 82 | 0.025 s (82) | 125 s (82) | 76 s (10) | 0.16 s (16) | 44 s (38) | > 600 s |
-| FeSe / SrTiO₃(001), 25 Å, 4% | 57 | 0.011 s (57) | 6.3 s (57) | 22 s (10) | 0.20 s (12) | 26 s (29) | – |
-| Graphene / FeSe, 25 Å, 2% | 28 | 0.017 s (28) | 82 s (28) | 19 s (3) | 0.097 s (5) | 23 s (3) | – |
-| Graphene / black P, 25 Å, 2% | 58 | 0.013 s (58) | 113 s (58) | 38 s (5) | 0.21 s (8) | 29 s (2) | – |
+| FeSe / SrTiO₃(001), 25 Å, 4% | 57 | 0.011 s (57) | 6.3 s (57) | 22 s (10) | 0.20 s (12) | 26 s (29) | 382 s (57) |
+| Graphene / FeSe, 25 Å, 2% | 28 | 0.017 s (28) | 82 s (28) | 19 s (3) | 0.097 s (5) | 23 s (3) | > 600 s |
+| Graphene / black P, 25 Å, 2% | 58 | 0.013 s (58) | 113 s (58) | 38 s (5) | 0.21 s (8) | 29 s (2) | > 600 s |
 | 1T′-WTe₂ / MoS₂, 25 Å, 2% | 2 | 0.013 s (2) | 6.3 s (2) | 23 s (2) | 0.14 s (0) | 13 s (0) | > 600 s |
 | ReS₂ / graphene, 30 Å, 2% | 72 | 0.013 s (72) | 227 s (72) | 224 s (12) | 0.29 s (19) | 90 s (0) | > 600 s |
 <!-- table:end -->
@@ -49,6 +49,9 @@ supercell-core stays fast at every size, and above about 50 Å it is faster than
 CELLSTINE search. The number of cells it returns is limited by the number of angles: 76 of the
 434,676. For twisted graphene, `--symmetric` is faster still and complete: all 2,049 cells
 up to 300 Å in 0.23 s.
+
+The general search also needs more memory as cells grow. For twisted graphene at 200 Å it
+needed more than 1.5 GB, and we did not complete that run. Use `--symmetric` there.
 
 ### How this was measured
 

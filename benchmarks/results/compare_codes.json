@@ -125,6 +125,11 @@
     "status": "ok",
     "seconds": 26.3228,
     "found": 29
+   },
+   "CellMatch": {
+    "status": "ok",
+    "seconds": 381.8623,
+    "found": 57
    }
   }
  },
@@ -155,6 +160,9 @@
     "status": "ok",
     "seconds": 22.602,
     "found": 3
+   },
+   "CellMatch": {
+    "status": "stopped after 600 s"
    }
   }
  },
@@ -185,6 +193,9 @@
     "status": "ok",
     "seconds": 29.1663,
     "found": 2
+   },
+   "CellMatch": {
+    "status": "stopped after 600 s"
    }
   }
  },
@@ -425,6 +436,11 @@
     "seconds": 172.0207,
     "found": 37
    },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 259.2069,
+    "found": 32
+   },
    "supercell-core": {
     "status": "ok",
     "seconds": 0.1372,
@@ -449,6 +465,9 @@
     "status": "ok",
     "seconds": 0.0165,
     "found": 82
+   },
+   "hetbuilder": {
+    "status": "stopped after 600 s"
    },
    "supercell-core": {
     "status": "ok",
@@ -527,6 +546,11 @@
     "status": "ok",
     "seconds": 0.0553,
     "found": 908
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.5621,
+    "found": 84
    }
   }
  },
@@ -537,6 +561,11 @@
     "status": "ok",
     "seconds": 0.2326,
     "found": 2049
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 1.3265,
+    "found": 92
    }
   }
  },
@@ -657,6 +686,11 @@
     "status": "ok",
     "seconds": 411.485,
     "found": 278
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 121.7699,
+    "found": 9
    },
    "supercell-core": {
     "status": "ok",
