@@ -104,9 +104,12 @@ every option.
 
 ## Fast, and checked
 
-- Compared with 3.0.2, the same searches run 1.5 to 6 times faster and find the same
-  cells. All 58,544 cells of graphene on MoS₂ up to 60 Å, at 1% strain per layer, are
-  found and saved in about 10 s.
+- One search covers **every twist angle**. There is no angle range or step to choose.
+- For graphene on MoS₂ up to 30 Å, at 1% strain per layer, it lists all 278 distinct cells
+  in 0.03 s. pymatgen finds the same 278 in about 7 minutes. Twister finds 65 of them in
+  82 s, and CellMatch does not finish in 10 minutes.
+- In tests on eight different bilayers, no other code found a cell that CELLSTINE missed.
+- Compared with 3.0.2, searches run 1.5 to 6 times faster and find the same number of cells.
 - The mathematics of the method is **machine-checked in Lean 4**: 677 theorems and lemmas,
   including that the strain test is exact and that no equivalent bilayers are confused.
 - The Python code is tested against those statements, against a brute-force search and

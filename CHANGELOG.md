@@ -15,6 +15,8 @@ See the [release notes](docs/release-notes-3.1.0.md).
   name, per-layer values for stacks of four or more layers.
 - Performance: moiré searches 1.5 to 6 times faster than 3.0.2; also periodic geometry,
   surface sites and divacancies.
+- Added `benchmarks/compare_codes.py`, which compares the search with pymatgen, hetbuilder,
+  supercell-core, Twister and CellMatch.
 
 ## 3.0.2 (2026-09-04)
 

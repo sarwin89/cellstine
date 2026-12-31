@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import tempfile
 from pathlib import Path
@@ -150,6 +151,50 @@ def side_view():
     plt.close(fig)
 
 
+def scaling():
+    """Time and cells found against the longest moire vector, for each code."""
+
+    saved = json.loads((ROOT / "benchmarks" / "results" / "compare_codes.json").read_text(encoding="utf-8"))
+    looks = {"CELLSTINE": ("#257de0", "o"), "CELLSTINE --symmetric": ("#257de0", "."), "pymatgen": ("#f47230", "s"), "hetbuilder": ("#00b894", "^"),
+             "supercell-core": ("#f2a600", "D"), "Twister": ("#ee7fac", "v"), "CellMatch": ("#008a17", "X")}
+    pairs = {"twisted graphene": "Twisted graphene, no strain", "graphene / MoS2": "Graphene on MoS$_2$, strain up to 2%"}
+    figure, axes = plt.subplots(2, 2, figsize=(6.9, 5.0), sharex="col", gridspec_kw={"height_ratios": [1.35, 1]})
+    for column, (pair, title) in enumerate(pairs.items()):
+        above, below = axes[0, column], axes[1, column]
+        runs = sorted((float(label.partition(" @ ")[2]), brief) for label, brief in saved.items()
+                      if label.startswith(pair + " @ "))
+        for code, (colour, marker) in looks.items():
+            done = [(length, brief["codes"][code]) for length, brief in runs
+                    if brief["codes"].get(code, {}).get("status") == "ok"]
+            style = {"color": colour, "marker": marker, "markersize": 5.5, "linewidth": 2 if code == "CELLSTINE" else 1.4,
+                     "linestyle": "--" if "symmetric" in code else "-",
+                     "markeredgecolor": "white", "markeredgewidth": 0.6, "zorder": 5 if code == "CELLSTINE" else 3}
+            lengths = [length for length, _ in done]
+            above.plot(lengths, [row["seconds"] for _, row in done], label=code, **style)
+            shown = [(length, row["found"]) for length, row in done if row["found"]]
+            below.plot([x for x, _ in shown], [y for _, y in shown], **style)
+        above.axhline(600, color=MUTED, linewidth=0.8, linestyle=(0, (4, 3)))
+        above.annotate("limit: 10 minutes", (above.get_xlim()[1], 600), xytext=(0, 3), textcoords="offset points",
+                       ha="right", fontsize=7.5, color=MUTED)
+        above.set_title(title, fontsize=9, loc="left")
+        for axis in (above, below):
+            axis.set_xscale("log")
+            axis.set_yscale("log")
+            axis.grid(True, which="major", color="#e6e6e6", linewidth=0.6)
+            axis.set_axisbelow(True)
+        ticks = [length for length, _ in runs if len(runs) < 9 or length not in (15, 80, 150)]
+        below.set_xticks(ticks, [f"{x:g}" for x in ticks])
+        below.minorticks_off()
+        below.set_xlabel(r"longest moir\'e vector ($\mathrm{\AA}$)".replace("\\'e", "\u00e9"))
+    axes[0, 0].set_ylabel("time (s)")
+    axes[1, 0].set_ylabel("distinct cells found")
+    figure.legend(*axes[0, 0].get_legend_handles_labels(), loc="upper center", ncol=4, frameon=False, fontsize=8,
+                  handlelength=2.2, columnspacing=1.6)
+    figure.tight_layout(rect=(0, 0, 1, 0.91))
+    figure.savefig(IMAGES / "scaling.png")
+    plt.close(figure)
+
+
 def main() -> None:
     IMAGES.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as folder:
@@ -160,6 +205,7 @@ def main() -> None:
             print("twisted graphene", round(cell["angle_deg"], 3), "deg", cell["atom_count"], "atoms", round(cell["moire_a"], 2), "Ang")
             print("cells, best", strain_against_size())
             side_view()
+            scaling()
         finally:
             os.chdir(home)
 

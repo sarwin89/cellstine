@@ -29,8 +29,10 @@ by site name, with 3.0.x, check those structures against this version.
 ## Faster
 
 - Moiré searches run 1.5 to 6 times faster than in 3.0.2 in our
-  [measurements](verification.md#how-fast-it-is), with the same cells found. The gain is
+  [measurements](verification.md#how-fast-it-is), with the same number of cells found. The gain is
   largest for searches with many cells, a twist range or an atom limit.
+- The search is now [compared with five other codes](verification.md#compared-with-other-codes)
+  on eight different bilayers: pymatgen, hetbuilder, supercell-core, Twister and CellMatch.
 - Saving and reading results takes less memory.
 - `moire build --workers N` builds structures in parallel.
 

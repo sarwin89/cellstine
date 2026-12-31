@@ -23,9 +23,10 @@ It also cuts slabs and finds adsorption sites, matches surfaces for interfaces, 
 molecules, makes one defect structure per inequivalent site, and writes k-point meshes
 and band paths, including in-plane paths for 2D materials.
 
-It is fast: all 58,544 cells of graphene on MoS₂ up to 60 Å, with 1% strain in each
-layer, take about 10 seconds on a desktop computer, five times less than the previous
-version. The mathematics behind the search has also been proved in the Lean 4 proof
+It is fast, and one search covers all twist angles. For graphene on MoS₂ up to 30 Å, with
+1% strain in each layer, it lists all 278 distinct cells in 0.03 seconds; pymatgen finds the
+same 278 in about 7 minutes. I compared it with five other codes on eight different
+bilayers, and none found a cell that CELLSTINE missed. The mathematics behind the search has also been proved in the Lean 4 proof
 assistant, including that no cell within your limits is rejected by the strain test. The
 code itself is tested against those results and against a brute-force search.
 

@@ -2,29 +2,102 @@
 
 ## How fast it is
 
-Releases 3.0.2 and 3.1.0 were run on the same searches, on one Windows desktop with
-Python 3.14 and NumPy 2.4. Times include reading the layers and saving every cell with
-each version's default settings. Both versions found the same number of cells every time.
+One CELLSTINE search covers **every twist angle**. The angle is a result of the search,
+so there is no range or step to choose, and no cell is lost between two steps. Of the
+codes below, pymatgen also needs no angle, because it compares side lengths and areas.
+The other four sweep the angle in steps.
 
-| Search | Cells | 3.0.2 | 3.1.0 | Speed-up |
-| --- | ---: | ---: | ---: | ---: |
-| Graphene on MoS₂, 60 Å, 1% per layer | 58,544 | 50.9 s | 10.5 s | 4.9× |
-| The same, twist 9° to 14° only | 10,178 | 17.8 s | 2.8 s | 6.3× |
-| Graphene bilayer, 200 Å, up to 2,000 atoms | 70 | 13.1 s | 2.6 s | 5.0× |
-| Graphene bilayer, 100 Å, no strain | 230 | 7.5 s | 4.9 s | 1.5× |
-| MoS₂ bilayer, 80 Å, no strain | 180 | 2.0 s | 1.4 s | 1.5× |
+### Compared with other codes
+
+Every code was given the same question: list the commensurate cells of two layers with
+moiré vectors up to a given length and a given strain *between* the layers (half of it in
+each layer for CELLSTINE). The layers cover hexagonal, square, rectangular and oblique
+lattices. Each entry is the time and, in brackets, the number of distinct cells found.
+"Cells" counts all distinct cells found by any code.
+
+<!-- table:start -->
+| Layers, longest vector, strain | Cells | CELLSTINE | pymatgen | hetbuilder | supercell-core | Twister | CellMatch |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Twisted graphene, 25 Å, no strain | 15 | 0.021 s (15) | 19 s (15) | 51 s (14) | 0.25 s (14) | 55 s (15) | > 600 s |
+| Graphene / hBN, 20 Å, 2% | 41 | 0.027 s (41) | 30 s (41) | 48 s (15) | 0.25 s (11) | 37 s (23) | > 600 s |
+| Graphene / MoS₂, 25 Å, 2% | 82 | 0.025 s (82) | 125 s (82) | 76 s (10) | 0.16 s (16) | 44 s (38) | > 600 s |
+| FeSe / SrTiO₃(001), 25 Å, 4% | 57 | 0.011 s (57) | 6.3 s (57) | 22 s (10) | 0.20 s (12) | 26 s (29) | – |
+| Graphene / FeSe, 25 Å, 2% | 28 | 0.017 s (28) | 82 s (28) | 19 s (3) | 0.097 s (5) | 23 s (3) | – |
+| Graphene / black P, 25 Å, 2% | 58 | 0.013 s (58) | 113 s (58) | 38 s (5) | 0.21 s (8) | 29 s (2) | – |
+| 1T′-WTe₂ / MoS₂, 25 Å, 2% | 2 | 0.013 s (2) | 6.3 s (2) | 23 s (2) | 0.14 s (0) | 13 s (0) | > 600 s |
+| ReS₂ / graphene, 30 Å, 2% | 72 | 0.013 s (72) | 227 s (72) | 224 s (12) | 0.29 s (19) | 90 s (0) | > 600 s |
+<!-- table:end -->
+
+- **No code found a cell that CELLSTINE missed**, in any of these runs or in those of the
+  figure below. pymatgen, which uses an unrelated method, found exactly the same cells
+  whenever it finished. So did CellMatch.
+- A low count is often a choice, not an error. supercell-core keeps the best cell at each
+  angle. hetbuilder keeps one cell for each size at each angle. Twister keeps the smallest
+  cells at each angle, for one chosen angle between the supercell vectors (here 60° for
+  two hexagonal layers, otherwise 90°, as in its examples).
+- supercell-core is a good choice if one low-strain cell per angle is enough.
+
+### How the time grows with the cell size
+
+![Time and number of cells found against the longest moiré vector, for six codes](images/scaling.png)
+
+For graphene on MoS₂ at 2% strain, the number of cells grows from 20 at 20 Å to 434,676 at
+80 Å. CELLSTINE lists them all in 26 s. At 30 Å pymatgen needs 411 s for the same 278 cells
+that CELLSTINE finds in 0.03 s, and at 40 Å it passes the 10-minute limit.
+
+supercell-core stays fast at every size, and above about 50 Å it is faster than the general
+CELLSTINE search. The number of cells it returns is limited by the number of angles: 76 of the
+434,676. For twisted graphene, `--symmetric` is faster still and complete: all 2,049 cells
+up to 300 Å in 0.23 s.
+
+### How this was measured
+
+- The programs are the published ones, called through their own interfaces: pymatgen
+  2026.10.24 (`ZSLGenerator`), hetbuilder 0.6.75, supercell-core 0.1.7,
+  [Twister](https://github.com/qtm-iisc/Twister) (`get_angle.py`, commit 474156a) and
+  [CellMatch](https://data.mendeley.com/datasets/drx9wzhn75/1) (`match_cells.py`,
+  AEYD_v1_0). Twister and CellMatch ran unchanged in the older Python versions they
+  need. Twister reproduced the hBN/MoSe₂ result supplied with it. hetbuilder needed two standard
+  C++ headers added at compile time.
+- Codes that sweep used steps of 0.1° over the smallest range that contains every distinct
+  twist. A finer step finds more cells and takes proportionally longer. CellMatch treats
+  one angle per run, so it was run once per angle, and its time includes starting Python
+  each time.
+- Each search used one processor core of an AMD Ryzen 5 4600H under Linux (WSL), and was
+  stopped after 10 minutes. Several codes ran at once on separate cores, so differences of
+  some tens of per cent are not significant.
+- A separate check recomputes strain, twist and size from the integer supercell matrices of
+  every code, and removes repeats of a smaller cell. The untwisted 1×1 cell of identical
+  layers is not counted. Cells of the same size, strains and |twist| count once.
+- Only the search is timed. It gives matrices; writing structures takes longer.
+
+Run it with `python benchmarks/compare_codes.py`. The results are in
+[`benchmarks/results/compare_codes.json`](../benchmarks/results/compare_codes.json).
+
+### Compared with version 3.0.2
+
+Both releases ran the same searches on one Windows computer (Python 3.14, NumPy 2.4).
+Times include reading the layers and saving every cell. Both versions found the same
+number of cells every time.
+
+| Layers, longest vector, strain per layer | Lattices | Cells | 3.0.2 | 3.1.0 | Speed-up |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Twisted graphene, 100 Å, none | hexagonal, equal | 229 | 6.8 s | 4.4 s | 1.5× |
+| Graphene / MoS₂, 50 Å, 1% | hexagonal, different | 14,025 | 8.3 s | 1.9 s | 4.4× |
+| FeSe / SrTiO₃(001), 60 Å, 2% | square / square | 44,248 | 25.2 s | 4.1 s | 6.2× |
+| Graphene / FeSe, 45 Å, 1% | hexagonal / square | 2,934 | 1.7 s | 0.36 s | 4.8× |
+| Graphene / black P, 40 Å, 1% | hexagonal / rectangular | 2,124 | 1.2 s | 0.27 s | 4.4× |
+| 1T′-WTe₂ / MoS₂, 45 Å, 1% | rectangular / hexagonal | 1,960 | 1.0 s | 0.23 s | 4.3× |
+| ReS₂ / graphene, 50 Å, 1% | oblique / hexagonal | 3,740 | 1.9 s | 0.38 s | 5.0× |
 
 The gain is largest when many cells are saved, or when a twist range or atom limit is
 given, because 3.1.0 applies these limits earlier.
 
-Two other comparisons give a sense of scale:
+### Compared with brute force
 
-- **Against brute force.** The repository keeps a direct enumeration of all supercell
-  pairs as an independent check. For a graphene bilayer up to 16 Å it takes about 5.6 s
-  and the search 0.03 s, roughly 200 times less, with identical results. The ratio grows
-  with the cell length. Run it with `python benchmarks/benchmark_gram_search.py`.
-- **Near the magic angle.** `--symmetric` finds the graphene cells between 1.0° and 1.2°
-  in about 0.1 to 0.2 s. The general search takes about 30 s and finds the same cells.
+The repository keeps a direct enumeration of all supercell pairs as an independent
+check. For a graphene bilayer up to 16 Å it takes about 200 times longer than the search
+and gives identical results. Run it with `python benchmarks/benchmark_gram_search.py`.
 
 Times depend on the computer and its load. The cells found do not.
 
