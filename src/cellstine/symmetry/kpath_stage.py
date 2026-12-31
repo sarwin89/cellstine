@@ -28,6 +28,7 @@ from ..core import symmetry3d
 from ..core.base import run_output_suffix
 from ..core.jsonio import write_indented_json
 from ..core.bravais import conventional_cell
+from ..core.idealisation import symmetrise_basis
 from ..core.kpath import BandPath, band_path
 from ..core.models import CommandResult
 from ..core.outputs import reserve_default_file
@@ -90,6 +91,7 @@ class BandPathMixin:
         time_reversal: bool = True,
         symprec: float = 0.01,
         output_path: str | Path | None = None,
+        surface: bool = False,
     ) -> CommandResult:
         """Write a band-structure path and its line-mode k-point file.
 
@@ -104,6 +106,9 @@ class BandPathMixin:
         atoms break some of the symmetry of its lattice gets the points its own
         group singles out; ``use_symmetry=False`` uses the point group of the
         lattice alone.
+
+        ``surface=True`` keeps only the part of the walk in the plane of a slab
+        or monolayer whose vacuum lies along ``c``.
         """
 
         source = str(Path(structure_path).resolve())
@@ -124,7 +129,15 @@ class BandPathMixin:
             centering_count = int(
                 len(symmetry3d.pure_translations(rotations, operation_translations))
             )
-        lattice_operations = int(len(symmetry3d.lattice_point_group(lattice)))
+        lattice_group = symmetry3d.lattice_point_group(lattice)
+        lattice_operations = int(len(lattice_group))
+        # A POSCAR rounds its lattice vectors, so a hexagonal cell is hexagonal
+        # only to the last printed digit.  Taken literally, that splits a zone
+        # corner such as M into several points 1e-5 apart; averaging the metric
+        # over the lattice's own point group removes the rounding and nothing
+        # larger, and the written fractional coordinates are unaffected by it.
+        columns, _ = symmetrise_basis(lattice.T, lattice_group, max_order=48, name="lattice")
+        lattice = np.array(columns.T, dtype=float)
 
         result = band_path(
             lattice,
@@ -132,6 +145,7 @@ class BandPathMixin:
             time_reversal=bool(time_reversal),
             path=path,
             use_standard=bool(use_standard),
+            in_plane=bool(surface),
         )
         cell = conventional_cell(lattice)
 
@@ -241,6 +255,7 @@ class BandPathMixin:
                 "use_symmetry": bool(use_symmetry),
                 "time_reversal": bool(time_reversal),
                 "symprec": float(symprec),
+                "surface": bool(surface),
             },
             artifacts=artifacts,
             summary=summary,

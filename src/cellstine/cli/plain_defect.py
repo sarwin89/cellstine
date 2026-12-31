@@ -42,10 +42,10 @@ def add_defect_group(groups: argparse._SubParsersAction[argparse.ArgumentParser]
             "For bulk equivalence, --backend auto uses spglib when installed; surface/slab analysis prefers native layer-aware grouping."
         ),
     )
-    defect_analyse.add_argument("structure")
-    defect_analyse.add_argument("--structure-kind", choices=["auto", "bulk", "surface", "slab", "molecule-on-substrate"], default="auto")
-    defect_analyse.add_argument("--backend", choices=["auto", "native", "spglib"], default="auto")
-    defect_analyse.add_argument("--surface-side", choices=["top", "bottom"], default="top")
+    defect_analyse.add_argument("structure", help="POSCAR of the pristine host")
+    defect_analyse.add_argument("--structure-kind", choices=["auto", "bulk", "surface", "slab", "molecule-on-substrate"], default="auto", help="whether the cell is a bulk crystal, a slab, or a molecule on a slab; auto decides from the vacuum gap")
+    defect_analyse.add_argument("--backend", choices=["auto", "native", "spglib"], default="auto", help="symmetry finder: spglib gives the space group and Wyckoff letters, native needs no extra package; auto uses spglib for bulk crystals when it is installed and native for slabs")
+    defect_analyse.add_argument("--surface-side", choices=["top", "bottom"], default="top", help="face of the slab on which adatom sites are looked for")
     defect_analyse.add_argument("--layer-tolerance", type=float, default=LAYER_TOLERANCE, help="layer grouping tolerance in angstrom")
     defect_analyse.add_argument("--symprec", type=float, default=0.01, help="Cartesian distance tolerance for symmetry finding")
     defect_analyse.add_argument("--divacancy-distance", type=float, default=3.5, help="maximum cut-off distance for divacancy pairing in angstrom")
@@ -61,8 +61,8 @@ def add_defect_group(groups: argparse._SubParsersAction[argparse.ArgumentParser]
             "a defect_analysis.json file, or a raw POSCAR/CONTCAR/.vasp structure."
         ),
     )
-    defect_generate.add_argument("analysis_or_structure")
-    defect_generate.add_argument("--defect-type", required=True, choices=["vacancy", "substitution", "interstitial", "adatom", "antisite", "divacancy", "paired-vacancy"])
+    defect_generate.add_argument("analysis_or_structure", help="manifest.json of `defect analyse`, or a POSCAR to analyse on the fly")
+    defect_generate.add_argument("--defect-type", required=True, choices=["vacancy", "substitution", "interstitial", "adatom", "antisite", "divacancy", "paired-vacancy"], help="vacancy, substitution (X on a host site), antisite, interstitial, adatom, or divacancy (paired-vacancy is a synonym)")
     defect_generate.add_argument("--site-ids", type=parse_string_list, default=None, help="comma-separated site IDs to generate; defaults to all valid inequivalent sites")
     defect_generate.add_argument("--species", default=None, help="inserted species for interstitial/adatom, or replacement fallback for substitution")
     defect_generate.add_argument("--substitution-species", default=None, help="replacement species for substitution or antisite defects")
@@ -77,10 +77,10 @@ def add_defect_group(groups: argparse._SubParsersAction[argparse.ArgumentParser]
         ),
     )
     defect_generate.add_argument("--height", type=float, default=2.5, help="adatom height above the detected surface site in angstrom")
-    defect_generate.add_argument("--output-dir", default=None)
-    defect_generate.add_argument("--structure-kind", choices=["auto", "bulk", "surface", "slab", "molecule-on-substrate"], default="auto")
-    defect_generate.add_argument("--backend", choices=["auto", "native", "spglib"], default="auto")
-    defect_generate.add_argument("--surface-side", choices=["top", "bottom"], default="top")
+    defect_generate.add_argument("--output-dir", default=None, help="folder for the POSCARs (default: output/)")
+    defect_generate.add_argument("--structure-kind", choices=["auto", "bulk", "surface", "slab", "molecule-on-substrate"], default="auto", help="whether the cell is a bulk crystal, a slab, or a molecule on a slab; auto decides from the vacuum gap")
+    defect_generate.add_argument("--backend", choices=["auto", "native", "spglib"], default="auto", help="symmetry finder: spglib gives the space group and Wyckoff letters, native needs no extra package; auto uses spglib for bulk crystals when it is installed and native for slabs")
+    defect_generate.add_argument("--surface-side", choices=["top", "bottom"], default="top", help="face of the slab on which adatom sites are looked for")
     defect_generate.add_argument("--layer-tolerance", type=float, default=LAYER_TOLERANCE, help="layer grouping tolerance in angstrom")
     defect_generate.add_argument("--symprec", type=float, default=0.01, help="Cartesian distance tolerance for symmetry finding")
     defect_generate.add_argument("--divacancy-distance", type=float, default=3.5, help="maximum cut-off distance for divacancy pairing in angstrom")
@@ -137,7 +137,7 @@ def add_defect_group(groups: argparse._SubParsersAction[argparse.ArgumentParser]
             "its images along c."
         ),
     )
-    defect_supercell.add_argument("structure")
+    defect_supercell.add_argument("structure", help="POSCAR of the pristine host")
     defect_supercell.add_argument(
         "--min-image-distance",
         type=parse_positive_float,
@@ -163,7 +163,7 @@ def add_defect_group(groups: argparse._SubParsersAction[argparse.ArgumentParser]
         default=0,
         help="also print the best supercell of every size up to this many host cells",
     )
-    defect_supercell.add_argument("--structure-kind", choices=["auto", "bulk", "surface", "slab", "molecule-on-substrate"], default="auto")
+    defect_supercell.add_argument("--structure-kind", choices=["auto", "bulk", "surface", "slab", "molecule-on-substrate"], default="auto", help="whether the cell is a bulk crystal, a slab, or a molecule on a slab; auto decides from the vacuum gap")
     defect_supercell.add_argument("--layer-tolerance", type=float, default=LAYER_TOLERANCE, help="layer grouping tolerance in angstrom")
     defect_supercell.add_argument("--output", default=None, help="where to write the host supercell POSCAR")
 
@@ -180,8 +180,8 @@ def add_defect_group(groups: argparse._SubParsersAction[argparse.ArgumentParser]
             "one the short way. Both endpoints must share one cell and one composition."
         ),
     )
-    defect_path.add_argument("start_structure")
-    defect_path.add_argument("end_structure")
+    defect_path.add_argument("start_structure", help="POSCAR of the initial state")
+    defect_path.add_argument("end_structure", help="POSCAR of the final state, in the same cell")
     defect_path.add_argument(
         "--images",
         type=int,
@@ -201,11 +201,11 @@ def add_defect_group(groups: argparse._SubParsersAction[argparse.ArgumentParser]
         formatter_class=HelpFormatter,
         help="print a compact table of available defect sites",
     )
-    defect_preview.add_argument("analysis_or_structure")
-    defect_preview.add_argument("--limit", type=int, default=30)
-    defect_preview.add_argument("--structure-kind", choices=["auto", "bulk", "surface", "slab", "molecule-on-substrate"], default="auto")
-    defect_preview.add_argument("--backend", choices=["auto", "native", "spglib"], default="auto")
-    defect_preview.add_argument("--surface-side", choices=["top", "bottom"], default="top")
+    defect_preview.add_argument("analysis_or_structure", help="manifest.json of `defect analyse`, or a POSCAR to analyse on the fly")
+    defect_preview.add_argument("--limit", type=int, default=30, help="number of sites to print")
+    defect_preview.add_argument("--structure-kind", choices=["auto", "bulk", "surface", "slab", "molecule-on-substrate"], default="auto", help="whether the cell is a bulk crystal, a slab, or a molecule on a slab; auto decides from the vacuum gap")
+    defect_preview.add_argument("--backend", choices=["auto", "native", "spglib"], default="auto", help="symmetry finder: spglib gives the space group and Wyckoff letters, native needs no extra package; auto uses spglib for bulk crystals when it is installed and native for slabs")
+    defect_preview.add_argument("--surface-side", choices=["top", "bottom"], default="top", help="face of the slab on which adatom sites are looked for")
     defect_preview.add_argument("--layer-tolerance", type=float, default=LAYER_TOLERANCE, help="layer grouping tolerance in angstrom")
     defect_preview.add_argument("--symprec", type=float, default=0.01, help="Cartesian distance tolerance for symmetry finding")
     defect_preview.add_argument("--divacancy-distance", type=float, default=3.5, help="maximum cut-off distance for divacancy pairing in angstrom")

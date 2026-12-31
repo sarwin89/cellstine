@@ -31,45 +31,58 @@ def add_moire_group(groups: argparse._SubParsersAction[argparse.ArgumentParser])
     moire_find = moire_sub.add_parser(
         "search",
         formatter_class=HelpFormatter,
-        help="search bilayer commensurate candidates",
-        description="Search bilayer commensurate candidates and save the results table for later generation.",
+        help="find commensurate supercells of two layers",
+        description=(
+            "Find every supercell in which two layers are commensurate, up to a chosen cell length and "
+            "strain. The twist angle is an output: each cell found is listed with its angle, size and "
+            "strain. Lengths are in angstrom, angles in degrees, strains are fractions (0.01 = 1%). A "
+            "positive twist turns the top layer counter-clockwise relative to the bottom one."
+        ),
+        epilog=(
+            "examples:\n"
+            "  twisted bilayer graphene, exactly commensurate angles only:\n"
+            "    cellstine moire search graphene.vasp graphene.vasp --length 30 --rigid\n"
+            "  near the magic angle (use --symmetric for large cells):\n"
+            "    cellstine moire search graphene.vasp graphene.vasp --length 140 --rigid --symmetric --twist 1.0:1.2\n"
+            "  graphene on MoS2, at most 1% strain in each layer:\n"
+            "    cellstine moire search graphene.vasp mos2.vasp --length 30 --strain 0.01"
+        ),
     )
-    moire_find.add_argument("top_poscar")
-    moire_find.add_argument("bottom_poscar")
-    moire_find.add_argument("--length", dest="max_length", type=parse_positive_float, required=True, help="maximum in-plane supercell length in angstrom")
-    moire_find.add_argument("--rigid", action="store_true", help="keep both layers rigid; equivalent to zero strain budgets")
-    moire_find.add_argument("--strain", type=parse_nonnegative_float, default=None, help="same principal logarithmic strain budget for both layers")
-    moire_find.add_argument("--top-strain", type=parse_nonnegative_float, default=None, help="top-layer strain budget for asymmetric searches")
-    moire_find.add_argument("--bottom-strain", type=parse_nonnegative_float, default=None, help="bottom-layer strain budget for asymmetric searches")
-    moire_find.add_argument("--min-length", type=parse_positive_float, default=None, help="minimum in-plane supercell length in angstrom")
-    moire_find.add_argument("--atoms", dest="max_atoms", type=int, default=None, help="maximum atoms allowed in a candidate supercell")
-    moire_find.add_argument("--max-candidates", type=parse_positive_int, default=None, help="optional result shortlist size; keeps the whole Pareto front; default saves all accepted candidates")
-    moire_find.add_argument("--results-format", choices=("json", "npz", "npz-compressed"), default=DEFAULT_RESULTS_FORMAT, help="saved candidates: fast NPZ (default), readable JSON, or lossless compressed NPZ")
-    moire_find.add_argument("--max-cell-aspect-ratio", type=parse_positive_float, default=12.0, help="maximum in-plane supercell aspect ratio")
-    moire_find.add_argument("--twist", default=None, help="twist-angle window in degrees, e.g. 9:14, :14, or 9:")
-    moire_find.add_argument("--min-cell-angle", type=parse_positive_float, default=25.0, help="minimum in-plane supercell angle in degrees")
-    moire_find.add_argument("--max-cell-angle", type=parse_positive_float, default=155.0, help="maximum in-plane supercell angle in degrees")
+    moire_find.add_argument("top_poscar", help="POSCAR of the layer on top")
+    moire_find.add_argument("bottom_poscar", help="POSCAR of the layer at the bottom")
+    moire_find.add_argument("--length", dest="max_length", type=parse_positive_float, required=True, help="longest moire lattice vector allowed, in angstrom")
+    moire_find.add_argument("--rigid", action="store_true", help="no strain at all: only exactly commensurate angles, as for a twisted homobilayer")
+    moire_find.add_argument("--strain", type=parse_nonnegative_float, default=None, help="largest principal strain allowed in EACH layer, as a fraction; 0.01 lets each layer stretch or compress by 1%%, so lattices mismatched by up to about 2%% can match")
+    moire_find.add_argument("--top-strain", type=parse_nonnegative_float, default=None, help="largest strain allowed in the top layer (use with --bottom-strain); --bottom-strain 0 keeps a substrate unstrained")
+    moire_find.add_argument("--bottom-strain", type=parse_nonnegative_float, default=None, help="largest strain allowed in the bottom layer (use with --top-strain)")
+    moire_find.add_argument("--min-length", type=parse_positive_float, default=None, help="skip cells whose shorter moire vector is below this, in angstrom")
+    moire_find.add_argument("--atoms", dest="max_atoms", type=int, default=None, help="largest number of atoms in the bilayer cell")
+    moire_find.add_argument("--max-candidates", type=parse_positive_int, default=None, help="save only about this many cells: the smallest ones, plus every cell for which no other is both smaller and less strained; default saves all")
+    moire_find.add_argument("--results-format", choices=("json", "npz", "npz-compressed"), default=DEFAULT_RESULTS_FORMAT, help="file format of the saved cells: npz (default), readable json, or npz-compressed; build and view read all three")
+    moire_find.add_argument("--max-cell-aspect-ratio", type=parse_positive_float, default=12.0, help="largest ratio of the two moire vector lengths")
+    moire_find.add_argument("--twist", default=None, help="only list twist angles of this magnitude, in degrees, e.g. 1.0:1.2, :14 or 9:")
+    moire_find.add_argument("--min-cell-angle", type=parse_positive_float, default=25.0, help="smallest angle between the two moire vectors, in degrees")
+    moire_find.add_argument("--max-cell-angle", type=parse_positive_float, default=155.0, help="largest angle between the two moire vectors, in degrees")
     moire_find.add_argument(
         "--symmetry-tolerance",
         type=parse_positive_float,
         default=DEFAULT_SYMMETRY_TOLERANCE,
         help=(
-            "relative metric tolerance for detecting each layer point group; "
-            "the layers are then idealised onto the metric their group preserves exactly"
+            "relative tolerance on the lattice vectors when finding each layer's point group; "
+            "raise it for a relaxed cell that is only approximately hexagonal or square"
         ),
     )
-    moire_find.add_argument("--symmetric", action="store_true", help="request the restricted symmetry-preserving search branch")
+    moire_find.add_argument("--symmetric", action="store_true", help="only cells that keep the common 3/6-fold or 4-fold rotation of two hexagonal or two square layers; much faster for small twist angles, and strain is then biaxial")
     moire_find.add_argument(
         "--keep-layer-cells",
         action="store_true",
         help=(
-            "search on the layer cells exactly as given instead of first folding each layer onto "
-            "its own in-plane primitive cell; a supercell input then yields the coarser, larger "
-            "moire candidates that cell allows"
+            "do not reduce each layer to its primitive in-plane cell first; use this when the input "
+            "supercell matters, e.g. for a charge-density wave, magnetic order or a defect"
         ),
     )
-    moire_find.add_argument("--progress", action="store_true", help="show live stage progress and elapsed timings while the search runs")
-    moire_find.add_argument("--preview-limit", type=int, default=10, help="number of angle-sorted candidates to print after the search; use 0 to hide")
+    moire_find.add_argument("--progress", action="store_true", help="show progress while searching")
+    moire_find.add_argument("--preview-limit", type=int, default=10, help="number of cells to print, smallest first; 0 prints none")
     for flag in (
         "--nindex", "--min-angle", "--max-angle", "--angle-step", "--angles",
         "--angle-length-tolerance", "--angle-strain-tolerance", "--angle-merge-tolerance",
@@ -87,25 +100,24 @@ def add_moire_group(groups: argparse._SubParsersAction[argparse.ArgumentParser])
     moire_findn = moire_sub.add_parser(
         "stack-search",
         formatter_class=HelpFormatter,
-        help="experimental search for commensurate cells across three or more layers",
+        help="experimental: find commensurate supercells of three or more layers",
         description=(
             "Experimental N-layer search: search commensurate cells for a rigid base layer "
             "with one or more upper layers. "
-            "Every upper layer is matched against the unstrained base and the shared cell of the "
-            "stack is the exact integer intersection of the per-layer base supercells. "
-            "The public JSON contract is still being stabilized."
+            "Every upper layer is matched to the unstrained base layer, and the cell common to all of "
+            "them is then found exactly. The result format may still change."
         ),
     )
-    moire_findn.add_argument("base_poscar")
+    moire_findn.add_argument("base_poscar", help="POSCAR of the bottom layer, which is kept unstrained")
     moire_findn.add_argument("upper_poscars", nargs="+", help="one POSCAR per upper layer, bottom to top")
-    moire_findn.add_argument("--length", dest="max_length", type=parse_positive_float, required=True, help="maximum in-plane supercell length in angstrom")
+    moire_findn.add_argument("--length", dest="max_length", type=parse_positive_float, required=True, help="longest in-plane lattice vector allowed, in angstrom")
     moire_findn.add_argument(
         "--layer-strains",
         type=parse_float_list,
         default=None,
-        help="per-layer principal logarithmic strain budget; one value applies to every upper layer",
+        help="largest strain allowed in each upper layer, bottom to top, as fractions, e.g. 0.01,0.02; the bottom layer is never strained",
     )
-    moire_findn.add_argument("--layer-strain", type=parse_nonnegative_float, default=0.02, help="strain budget used for every upper layer")
+    moire_findn.add_argument("--layer-strain", type=parse_nonnegative_float, default=0.02, help="largest strain allowed in every upper layer, as a fraction")
     moire_findn.add_argument("--min-length", type=parse_positive_float, default=None, help="minimum in-plane supercell length in angstrom")
     moire_findn.add_argument("--atoms", dest="max_atoms", type=int, default=2000, help="maximum atoms allowed in the whole stack")
     moire_findn.add_argument("--max-pair-atoms", type=int, default=None, help="maximum atoms allowed in each base-upper pair candidate")
@@ -128,13 +140,13 @@ def add_moire_group(groups: argparse._SubParsersAction[argparse.ArgumentParser])
     moire_maken = moire_sub.add_parser(
         "stack-build",
         formatter_class=HelpFormatter,
-        help="experimental build of multi-layer supercells from saved stack-search results",
+        help="experimental: write POSCARs of cells found by stack-search",
         description=(
-            "Experimental N-layer builder. It consumes stack-search results; the public JSON "
-            "contract is still being stabilized."
+            "Experimental: write POSCARs of the cells found by stack-search. The result format may "
+            "still change."
         ),
     )
-    moire_maken.add_argument("results_file")
+    moire_maken.add_argument("results_file", help="results file or manifest.json written by the search")
     moire_maken.add_argument("--indexes", "--indices", dest="indexes", type=parse_index_spec, required=True, help="comma-separated indices or ranges, e.g. 1,3-5")
     moire_maken.add_argument(
         "--interlayers",
@@ -150,12 +162,12 @@ def add_moire_group(groups: argparse._SubParsersAction[argparse.ArgumentParser])
         help="total vacuum in angstrom, split equally above and below the stack; "
         "the default keeps the longer input c vector",
     )
-    moire_maken.add_argument("--output-dir", default=None)
+    moire_maken.add_argument("--output-dir", default=None, help="folder for the POSCARs (default: a new folder in output/)")
 
-    moire_make = moire_sub.add_parser("build", formatter_class=HelpFormatter, help="generate bilayer supercells from saved results")
-    moire_make.add_argument("results_file")
-    moire_make.add_argument("--indexes", "--indices", dest="indexes", type=parse_index_spec, required=True, help="comma-separated indices or ranges, e.g. 1,3-5")
-    moire_make.add_argument("--interlayer-distance", type=float, default=3.35, help="layer separation in angstrom")
+    moire_make = moire_sub.add_parser("build", formatter_class=HelpFormatter, help="write POSCARs of cells found by search")
+    moire_make.add_argument("results_file", help="results file or manifest.json written by the search")
+    moire_make.add_argument("--indexes", "--indices", dest="indexes", type=parse_index_spec, required=True, help="idx numbers from the search table, e.g. 1,3-5")
+    moire_make.add_argument("--interlayer-distance", type=float, default=3.35, help="distance along the normal from the highest atom of the bottom layer to the lowest atom of the top layer, in angstrom")
     moire_make.add_argument(
         "--vacuum",
         type=float,
@@ -163,29 +175,29 @@ def add_moire_group(groups: argparse._SubParsersAction[argparse.ArgumentParser])
         help="total vacuum in angstrom, split equally above and below the stack; "
         "the default keeps the longer input c vector",
     )
-    moire_make.add_argument("--workers", type=int, default=1)
+    moire_make.add_argument("--workers", type=int, default=1, help="number of structures to build in parallel")
     moire_make.add_argument("--parallel-backend", choices=("process", "thread"), default="process",
-                            help="concurrent build backend; process (default) or shared-memory threads")
-    moire_make.add_argument("--output-dir", default=None)
+                            help="run the parallel builds as processes (default) or threads")
+    moire_make.add_argument("--output-dir", default=None, help="folder for the POSCARs (default: a new folder in output/)")
 
-    moire_translate = moire_sub.add_parser("shift", formatter_class=HelpFormatter, help="translate the upper layer in a stacked bilayer")
-    moire_translate.add_argument("poscar_path")
-    moire_translate.add_argument("--shift-cart", type=parse_float_vector, default=None, help="cartesian shift vector in angstrom")
-    moire_translate.add_argument("--shift-direct", type=parse_float_vector, default=None, help="direct shift vector")
+    moire_translate = moire_sub.add_parser("shift", formatter_class=HelpFormatter, help="slide the top layer to another registry, e.g. AA to AB")
+    moire_translate.add_argument("poscar_path", help="POSCAR of the stacked bilayer")
+    moire_translate.add_argument("--shift-cart", type=parse_float_vector, default=None, help="sliding vector in Cartesian coordinates, x,y in angstrom")
+    moire_translate.add_argument("--shift-direct", type=parse_float_vector, default=None, help="sliding vector in direct (fractional) coordinates of the stacked cell, u,v")
 
     moire_visualize = moire_sub.add_parser(
         "view",
         formatter_class=HelpFormatter,
-        help="plot moire search results",
+        help="plot the cells found: strain, twist angle and size",
         description=(
             "Plot moire search results. The default is a Matplotlib PNG summary with labelled axes, "
             "legends, strain-vs-angle, atom-count, ranking, and angle-distribution panels. "
             "Use --plotly when you specifically want the optional interactive 3D HTML viewer."
         ),
     )
-    moire_visualize.add_argument("results_file")
+    moire_visualize.add_argument("results_file", help="results file or manifest.json written by the search")
     moire_visualize.add_argument("--indices", "--indexes", dest="indices", type=parse_index_spec, default=None, help="comma-separated indices or ranges, e.g. 1,3-5; the default plots every candidate")
-    moire_visualize.add_argument("--interlayer", type=float, default=3.35)
+    moire_visualize.add_argument("--interlayer", "--interlayer-distance", dest="interlayer", type=float, default=3.35, help="layer separation used in the drawing, in angstrom")
     moire_visualize.add_argument("--output", default=None, help="output PNG path by default, or HTML path with --plotly")
     moire_visualize.add_argument("--plotly", action="store_true", help="write the optional interactive 3D HTML viewer instead of the default Matplotlib PNG")
     moire_visualize.add_argument("--show", action="store_true", help="also open the Matplotlib window after saving when a GUI backend is available")
