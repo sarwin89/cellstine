@@ -1,152 +1,134 @@
 # CELLSTINE
 
-**CELL Superlattice Transformation INterface and Engine**
+**Commensurate moiré cells, surfaces, interfaces, adsorbates and point defects for first-principles calculations.**
 
+[![Version 3.1.0](https://img.shields.io/badge/version-3.1.0-informational)](https://github.com/sarwin89/cellstine/blob/main/CHANGELOG.md)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](#installation)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Version 3.1.0](https://img.shields.io/badge/version-3.1.0-informational)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/sarwin89/cellstine/blob/main/LICENSE)
 
-CELLSTINE is a Python package and guided CLI for building VASP-style atomistic structures: moire supercells, molecule-on-substrate systems, surfaces, interfaces, defects, and symmetry-reduced cells.
+CELLSTINE (CELL Superlattice Transformation INterface and Engine) turns the
+POSCARs of your materials into the periodic cells you need for VASP and other
+plane-wave or tight-binding codes. Use it from the command line, through
+guided questions, or from Python. The only required dependency is NumPy.
 
-## What It Does
+![Twisted bilayer graphene at 3.15 degrees, built with CELLSTINE](https://raw.githubusercontent.com/sarwin89/cellstine/main/docs/images/twisted-bilayer-graphene.png)
 
-- Finds and builds commensurate bilayer moire structures with the native Gram-form engine.
-- Places, moves, rotates, and reframes molecules on substrate slabs.
-- Generates slabs from bulk cells and detects adsorption sites.
-- Builds slab-on-slab interfaces and screens bulk surface matches.
-- Analyses inequivalent defect sites and generates defect POSCARs.
-- Performs symmetry analysis and primitive/conventional cell reduction.
-- Writes manifests in `runs/` so workflow steps can be reproduced.
+## What it does
+
+| You want | Command |
+| --- | --- |
+| A commensurate cell of two twisted or lattice-mismatched layers | `cellstine moire search`, then `moire build` |
+| A slab cut from a bulk crystal, with its adsorption sites | `cellstine surface build`, `surface sites` |
+| A strain-matched interface between two crystals | `cellstine interface match`, then `interface build` |
+| A molecule on a surface at a chosen site and height | `cellstine adsorbate place` |
+| Vacancies, substitutions, interstitials and adatoms, one per inequivalent site | `cellstine defect analyse`, then `defect generate` |
+| A start for a nudged-elastic-band run | `cellstine defect path`, `adsorbate path` |
+| Space group, primitive cell, *k*-mesh or band path | `cellstine symmetry analyse`, `reduce`, `kpoints`, `kpath` |
+
+In a moiré search **the twist angle is an output**. You give the longest
+moiré vector you can afford and the strain you will accept, and CELLSTINE lists
+every commensurate cell within those limits with its angle, size and strain. No
+angle grid is scanned, so no commensurate angle falls between grid points.
 
 ## Installation
 
 ```bash
-python -m pip install -e .
+python -m pip install "cellstine[all] @ git+https://github.com/sarwin89/cellstine.git"
 ```
 
-Optional extras:
+`[all]` adds spglib (space groups), Matplotlib and Plotly (figures), pymatgen
+(other file formats) and Rich (nicer prompts). Leave it out for a NumPy-only
+install. To work on the source instead, clone the repository and run
+`python -m pip install -e ".[all]"`.
+
+## A first example: twisted bilayer graphene
+
+The example structures are in
+[`input/examples`](https://github.com/sarwin89/cellstine/tree/main/input/examples).
+`--rigid` allows no strain, so only the exact commensurate angles appear:
 
 ```bash
-python -m pip install -e ".[symmetry]"
-python -m pip install -e ".[pymatgen]"
-python -m pip install -e ".[viz]"
-python -m pip install -e ".[plotly]"
-python -m pip install -e ".[cli]"
-python -m pip install -e ".[all]"
+cellstine moire search input/examples/graph.vasp input/examples/graph.vasp --length 20 --rigid
 ```
-
-Check the CLI:
-
-```bash
-cellstine --help
-cellstine --version
-```
-
-When working from a checkout without installing the console script, use the
-repo-local launcher:
-
-```bash
-python cellstine.py --help
-```
-
-## Quick Start
-
-Launch the guided interface:
-
-```bash
-cellstine
-```
-
-Install `.[cli]` for the recommended Rich/Typer guided presentation. Base
-installs remain dependency-free and automatically use the plain prompt UI; pass
-`--plain` to force that fallback explicitly.
-
-Or run a workflow directly:
-
-```bash
-cellstine moire search input/examples/mos2.vasp input/examples/mos2.vasp --length 20 --strain 0.01
-cellstine moire build runs/moire/<run-id>/results.npz --indexes 1 --interlayer-distance 3.35
-cellstine surface build input/examples/Au_Bulk.vasp --miller 111 --layers 4 --vacuum 15
-cellstine surface sites output/examples/Au_Bulk_111_surface.vasp
-cellstine symmetry analyse input/examples/Au_Bulk.vasp
-```
-
-## Public Examples
-
-Small, tracked examples live in:
 
 ```text
-input/examples/    Source structures for demos and tests
-output/examples/   Curated example outputs
+ idx  twist (deg)    a (Ang)    b (Ang)  gamma (deg)    atoms: top + bottom = total    mismatch e1, e2 (%)   top (%)  bottom (%)
+   1*      0.0000      2.455      2.455       120.00             2 +      2 =     4      +0.000,   +0.000    +0.000      +0.000
+   2      21.7868      6.496      6.496       120.00            14 +     14 =    28      +0.000,   +0.000    +0.000      +0.000
+   3      27.7958      8.853      8.853       120.00            26 +     26 =    52      +0.000,   +0.000    +0.000      +0.000
+   4      13.1736     10.703     10.703       120.00            38 +     38 =    76      +0.000,   +0.000    +0.000      +0.000
 ```
 
-Normal local work still uses:
+Write the 21.79° cell (idx 2) as a POSCAR, using the run folder the search printed:
 
-```text
-input/    Your source structures
-output/   Generated structures, plots, and reports
-runs/     Manifests and intermediate workflow artifacts
+```bash
+cellstine moire build runs/moire/<run-id>/manifest.json --indexes 2 --interlayer-distance 3.35 --vacuum 15
 ```
 
-Generated files outside the `examples/` folders are ignored by Git.
+For small angles add `--symmetric`, which keeps only cells with the rotational
+symmetry of the two layers. This lists the four cells between 1.0° and 1.2°,
+including the 11,164-atom cell at 1.08°, in under a second of search time:
 
-The native moire search writes portable `results.npz` by default; previews,
-builders, and visualizers accept the archive or its manifest. NumPy is already
-required, and archives never use pickle. Choose `--results-format json` for
-readable `results.json` and compatibility with JSON-only tools. Both preserve
-the same validated result document.
-Here **strain** means principal logarithmic strain, `h = log(lambda)`, for a
-principal stretch `lambda`. The accepted relative principal strain is bounded
-by the sum of the top and bottom strain budgets and is shared optimally between
-the layers for each candidate. This name is deliberate: it is scientifically
-precise while keeping the CLI readable. `--symmetric` requests a restricted
-square/hexagonal symmetry-preserving family and falls back to the general search
-when inapplicable. Experimental N-layer commands are exposed separately as `moire stack-search`
-and `moire stack-build`; their public contract is still being stabilized. See
-the [moire search note](src/cellstine/moire/MOIRE_SEARCH.md) for the bilayer
-algorithm, JSON fields, external Aristotle/Lean reference, and reproducibility
-details.
+```bash
+cellstine moire search input/examples/graph.vasp input/examples/graph.vasp --length 140 --rigid --symmetric --twist 1.0:1.2
+```
+
+Two different layers need some strain. Here each layer may be strained by up to 1%:
+
+```bash
+cellstine moire search input/examples/graph.vasp input/examples/mos2.vasp --length 30 --strain 0.01
+```
+
+Running `cellstine` on its own starts guided mode, which asks for each input
+and shows the equivalent command before it runs anything.
+
+## The handles that matter most
+
+| Handle | Meaning |
+| --- | --- |
+| `--length L` | longest moiré lattice vector, in Å; the main control of cell size |
+| `--strain e` | largest principal strain in **each** layer, as a fraction (0.01 = 1%), so two layers can absorb a mismatch of about 2e |
+| `--rigid` | no strain; use it for twisted homobilayers |
+| `--top-strain`, `--bottom-strain` | separate limits; `--bottom-strain 0` keeps a substrate unstrained |
+| `--twist 1.0:1.2` | list only this range of angles, in degrees |
+| `--atoms N` | largest number of atoms in the cell |
+| `--symmetric` | keep the 3/6-fold or 4-fold rotation; fast at small angles |
+| `--interlayer-distance d` | gap from the highest atom of the bottom layer to the lowest atom of the top layer, in Å |
+
+A positive twist turns the top layer counter-clockwise relative to the bottom
+one. Units, signs, stacking registry, strain sharing and the *k*-space
+convention are all in
+[Conventions and handles](https://github.com/sarwin89/cellstine/blob/main/docs/conventions.md).
+`cellstine moire search --help`, or `--help` on any other command, explains
+every option.
+
+## What to check before you compute
+
+- The structures are **unrelaxed**. Interlayer distances, adsorption heights and
+  the strain sharing are starting points, not predictions.
+- CELLSTINE reports the closest interatomic contact and warns when atoms are
+  too close. Look at the structure too: `cellstine view POSCAR`.
+- Multi-layer stacks (`moire stack-search`, `moire stack-build`) are
+  experimental, and their file format may change.
+- Surface cells of strongly skewed bulk cells may not be the smallest possible.
+  Start from the conventional cell:
+  `cellstine symmetry reduce POSCAR --cell conventional`.
 
 ## Documentation
 
-- [Documentation index](docs/README.md)
-- [Quickstart](docs/quickstart.md)
-- [CLI guide](docs/cli.md)
-- [Moire workflow](docs/workflows/moire.md)
-- [Adsorbate workflow](docs/workflows/adsorbate.md)
-- [Interface workflow](docs/workflows/interface.md)
-- [Defect workflow](docs/workflows/defect.md)
-- [Symmetry workflow](docs/workflows/symmetry.md)
-- [Architecture notes](docs/architecture.md)
-- [Codebase inventory](docs/codebase-inventory.md)
-- [Technical algorithms map](docs/technical/algorithms.md)
-- [Moire search performance](docs/moire-performance.md)
-- [Full usage guide](USAGE_GUIDE.md)
-- [Roadmap](ROADMAP.md)
+- [Tutorial](https://github.com/sarwin89/cellstine/blob/main/docs/quickstart.md): each workflow, start to finish
+- [Conventions and handles](https://github.com/sarwin89/cellstine/blob/main/docs/conventions.md)
+- [Usage guide](https://github.com/sarwin89/cellstine/blob/main/USAGE_GUIDE.md): all workflows in detail, and the Python interface
+- [Documentation index](https://github.com/sarwin89/cellstine/blob/main/docs/README.md)
+- [Changelog](https://github.com/sarwin89/cellstine/blob/main/CHANGELOG.md)
 
-## Development
+## Citing and reporting problems
 
-Run the test suite:
+If CELLSTINE helps your work, please cite it using
+[CITATION.cff](https://github.com/sarwin89/cellstine/blob/main/CITATION.cff)
+and state the version (`cellstine --version`). Report problems on the
+[issue tracker](https://github.com/sarwin89/cellstine/issues), and attach the
+`manifest.json` of the run: it records the inputs and every parameter.
 
-```bash
-python -m pytest -q tests
-```
-
-Reproduce the three-bound canonical-class comparison and host-dependent timings:
-
-```bash
-python benchmarks/benchmark_gram_search.py
-```
-
-The benchmark compares independent canonical candidate classes, stops on
-mismatch, and reports actual timings at three increasing length bounds.
-
-The package uses a `src/` layout, with workflow code under `src/cellstine/` and regression tests under `tests/`.
-
-## Author
-
-Made by Sarwin Chandran, 2026.
-
-## License
-
-CELLSTINE is released under the [MIT License](LICENSE).
+Written by Sarwin Chandran. Released under the
+[MIT License](https://github.com/sarwin89/cellstine/blob/main/LICENSE).

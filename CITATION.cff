@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use CELLSTINE in your work, please cite it using these details."
+title: "CELLSTINE: commensurate moire cells, surfaces, interfaces, adsorbates and defects for first-principles calculations"
+type: software
+authors:
+  - family-names: Chandran
+    given-names: Sarwin
+version: 3.1.0
+license: MIT
+repository-code: "https://github.com/sarwin89/cellstine"
+keywords:
+  - moire superlattices
+  - twisted bilayers
+  - commensurate supercells
+  - surfaces and interfaces
+  - density functional theory
+  - VASP

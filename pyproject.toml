@@ -5,14 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cellstine"
 version = "3.1.0"
-description = "CELLSTINE: moire, adsorbate, interface, symmetry, and defect workflows for VASP structures."
+description = "Commensurate moire cells, surfaces, interfaces, adsorbates and point defects for first-principles calculations"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 authors = [
   { name = "Sarwin Chandran" }
 ]
-keywords = ["atomistic-simulation", "moire", "supercell", "vasp", "materials-science"]
+keywords = ["moire", "twisted bilayer", "commensurate supercell", "2D materials", "surface", "interface", "defect", "DFT", "VASP", "condensed matter"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Science/Research",
@@ -54,6 +54,12 @@ all = [
   "typer>=0.12,<1",
   "rich>=13,<15"
 ]
+
+[project.urls]
+Homepage = "https://github.com/sarwin89/cellstine"
+Documentation = "https://github.com/sarwin89/cellstine/blob/main/docs/README.md"
+Changelog = "https://github.com/sarwin89/cellstine/blob/main/CHANGELOG.md"
+Issues = "https://github.com/sarwin89/cellstine/issues"
 
 [project.scripts]
 cellstine = "cellstine.cli.main:main"

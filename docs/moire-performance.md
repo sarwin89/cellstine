@@ -1,28 +1,20 @@
-# Moire search performance
+# Moiré search performance
 
-The native Gram-form search enumerates reduced bilayer cell shapes up to the
-physical length bound and joins compatible top and bottom forms. Search cost
-therefore depends on `--length`, the lattice geometry, the sum of
-`--top-strain` and `--bottom-strain`, and optional cell-shape or atom-count
-bounds.
+The cost of a search grows with `--length`, with the total strain allowed, and with
+the number of atoms allowed. Bounds on size help directly: `--atoms` is applied
+while the cells are being generated.
 
-Here **strain** is principal logarithmic strain, `h = log(lambda)`. The accepted
-relative principal strain is bounded by the sum of the two layer budgets and
-shared optimally between the layers. A representative native workflow is:
+For small twist angles between two hexagonal or two square layers, use
+`--symmetric`. On the development machine (Windows, Python 3.14) the four graphene
+cells between 1.0° and 1.2°, up to 140 Å, took 29 s with the general search and
+0.2 s with `--symmetric`. Both list the same cells.
 
 ```bash
-cellstine moire search input/examples/mos2.vasp input/examples/mos2.vasp --length 20 --strain 0.01 --progress
-cellstine moire build runs/moire/<run-id>/results.npz --indexes 1 --interlayer-distance 3.35
+cellstine moire search input/examples/graph.vasp input/examples/graph.vasp --length 140 --rigid --symmetric --twist 1.0:1.2
 ```
 
-The default is NPZ. Add `--results-format json` to the search for readable
-`results.json`; build and view accept either format or a run manifest.
-
-The finder writes portable `results.npz` by default. `--symmetric` requests a
-restricted square/hexagonal family and falls back to the general search when it
-is inapplicable. Experimental N-layer commands are exposed as
-`moire stack-search` and `moire stack-build`, but performance claims here are
-only for the native bilayer Gram-form search.
+These figures are for bilayers. The experimental `moire stack-search` and
+`moire stack-build` commands are not covered.
 
 ## Reproducible benchmark
 
@@ -73,5 +65,5 @@ The final implementation with inherited native-thread settings took 2.60s serial
 controlled run with native threads set to one before import also retained exact
 outputs and showed useful thread scaling. These local observations include pool
 startup and writes but exclude fsync and peak worker memory measurement; they are
-not a universal speedup promise. See the [optimization checkpoint](optimization/part-05g-bounded-concurrency.md)
+not a universal speedup promise. See the [optimization checkpoint](development/optimization/part-05g-bounded-concurrency.md)
 for the fixture, baseline comparisons and limitations.

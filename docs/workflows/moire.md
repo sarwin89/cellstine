@@ -1,48 +1,46 @@
-# Moire workflow
+# Moiré bilayers
 
-The `moire` workflow searches and builds commensurate **bilayer** supercells
-with the native Gram-form engine.
+Find commensurate cells of two layers, build the ones you want, and slide the
+layers into the registry you need. See
+[Conventions](../conventions.md#moiré-cells) for the twist sign, strain and
+stacking.
 
-## Search and build
-
-```bash
-cellstine moire search input/examples/mos2.vasp input/examples/mos2.vasp --length 20 --strain 0.01
-cellstine moire build runs/moire/<run-id>/results.npz --indexes 1 --interlayer-distance 3.35
-```
-
-The default is NPZ. Add `--results-format json` to the search for readable
-`results.json`; build and view accept either format or a run manifest.
-
-`moire search` writes portable `results.npz` by default. Pass that archive directly
-to `moire build`; previews and visualizers use the same validated results reader.
-The guided interface is a simple launcher over this workflow.
-
-## Strain and symmetry
-
-In the moire CLI, **strain** means principal logarithmic strain,
-`h = log(lambda)`, for a principal stretch `lambda`. An accepted candidate's
-relative principal strain is bounded by the selected strain budget. Use
-`--strain E` for the common equal-budget case, `--rigid` for zero strain, or
-`--top-strain` with `--bottom-strain` for asymmetric expert searches. The
-engine shares accepted strain optimally between the two layers.
-
-`--symmetric` requests a restricted square/hexagonal symmetry-preserving
-family. When that family does not apply to the inputs or bounds, the search
-records the reason and falls back to the general search.
-
-Experimental N-layer commands are exposed as `moire stack-search` and
-`moire stack-build`. Treat them as contract-in-progress until their native JSON
-schema, oracle tests, and construction guarantees are documented to the same
-standard as the bilayer workflow.
-
-## Related commands
-
-Translate the top group of an existing bilayer stack in direct coordinates:
+## Search
 
 ```bash
-cellstine moire shift output/examples/mos2x_mos2_stack_0deg_atoms6.vasp --shift-direct 0.333,0.667
+cellstine moire search input/examples/mos2.vasp input/examples/mos2.vasp --length 30 --rigid
+cellstine moire search input/examples/graph.vasp input/examples/mos2.vasp --length 30 --strain 0.01
 ```
 
-Adsorbate assembly may reuse commensuration machinery, but molecule placement
-lives in the `adsorbate` workflow. For reproducible scaling and candidate-class
-checks, see [moire search performance](../moire-performance.md).
+Choose exactly one way to treat strain: `--rigid`, `--strain E` for the same
+limit in both layers, or `--top-strain` with `--bottom-strain`.
+
+Narrow the list with `--twist 9:14`, `--atoms 400` or `--max-candidates 200`. For
+small twist angles between two hexagonal or two square layers, `--symmetric` is
+much faster. When the layers do not share a rotation axis the general search runs
+instead.
+
+## Build and look
+
+```bash
+cellstine moire build runs/moire/<run-id>/manifest.json --indexes 1,3-5 --interlayer-distance 3.0 --vacuum 15
+cellstine moire view runs/moire/<run-id>/manifest.json --indices 1,2,3
+```
+
+`--workers 4` writes many structures in parallel. Results are saved as
+`results.npz`; add `--results-format json` to the search for a readable file.
+
+## Change the registry
+
+```bash
+cellstine moire shift BILAYER.vasp --shift-direct 0.3333333,0.6666667
+```
+
+## Three or more layers
+
+`moire stack-search` and `moire stack-build` are experimental. They keep the
+bottom layer unstrained, match each upper layer to it, and then find the cell
+common to all of them. Their file format may change.
+
+How the search works: [the moiré search](../../src/cellstine/moire/MOIRE_SEARCH.md).
+Timings: [performance](../moire-performance.md).

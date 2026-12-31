@@ -58,6 +58,7 @@ aristotle-lean-reference/
 *.ipynb
 *.pdf
 *.png
+!docs/images/*.png
 *.gif
 
 # Documentation assets
