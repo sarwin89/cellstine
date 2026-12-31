@@ -102,6 +102,19 @@ convention are all in
 `cellstine moire search --help`, or `--help` on any other command, explains
 every option.
 
+## Fast, and checked
+
+- Compared with 3.0.2, the same searches run 1.5 to 6 times faster and find the same
+  cells. All 58,544 cells of graphene on MoS₂ up to 60 Å, at 1% strain per layer, are
+  found and saved in about 10 s.
+- The mathematics of the method is **machine-checked in Lean 4**: 677 theorems and lemmas,
+  including that the strain test is exact and that no equivalent bilayers are confused.
+- The Python code is tested against those statements, against a brute-force search and
+  against the known angles of twisted graphene and MoS₂.
+
+[Speed and verification](https://github.com/sarwin89/cellstine/blob/main/docs/verification.md)
+has the measurements, what is proved and what the proofs do not cover.
+
 ## What to check before you compute
 
 - The structures are **unrelaxed**. Interlayer distances, adsorption heights and

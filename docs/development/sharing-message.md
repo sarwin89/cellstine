@@ -23,13 +23,19 @@ It also cuts slabs and finds adsorption sites, matches surfaces for interfaces, 
 molecules, makes one defect structure per inequivalent site, and writes k-point meshes
 and band paths, including in-plane paths for 2D materials.
 
+It is fast: all 58,544 cells of graphene on MoS₂ up to 60 Å, with 1% strain in each
+layer, take about 10 seconds on a desktop computer, five times less than the previous
+version. The mathematics behind the search has also been proved in the Lean 4 proof
+assistant, including that no cell within your limits is rejected by the strain test. The
+code itself is tested against those results and against a brute-force search.
+
 You can use it without knowing Python. After installing it, type `cellstine` and answer
 the questions:
 
     python -m pip install "cellstine[all] @ git+https://github.com/sarwin89/cellstine.git"
     cellstine
 
-The attached guide explains the options and conventions in five pages. The structures
+The attached guide explains the options and conventions in six pages. The structures
 are unrelaxed starting points, and stacks of three or more layers are still
 experimental.
 
@@ -47,6 +53,7 @@ Sarwin
 CELLSTINE builds commensurate moiré cells, slabs, interfaces, adsorbate structures and
 point defects from your POSCARs. For a bilayer, give it the largest cell and strain you
 will accept, and it lists every commensurate twist angle within them, ready to write as a
-POSCAR. It works from guided questions, the command line or Python, and is free under the
+POSCAR. A search with tens of thousands of cells takes seconds, and the mathematics
+behind it is proved in Lean 4. It works from guided questions, the command line or Python, and is free under the
 MIT License. Guide and code: https://github.com/sarwin89/cellstine. Feedback is welcome,
 and please cite or credit it if you use or build on it. (Sarwin Chandran)

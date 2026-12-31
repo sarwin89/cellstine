@@ -25,11 +25,11 @@ How it works:
 - [Algorithms](technical/algorithms.md)
 - [The moiré search](../src/cellstine/moire/MOIRE_SEARCH.md) and
   [twisted hexagonal bilayers](../src/cellstine/moire/TWISTED_BILAYER.md)
+- [Speed and verification](verification.md): timings, and the Lean proofs of the mathematics
 - [Search and build performance](moire-performance.md)
 
-Some technical notes cite proofs written in the Lean theorem prover by their
-file name. Those files are not part of this repository and are not needed to run
-CELLSTINE.
+Some technical notes cite Lean proofs by file name. Those files are kept separately
+and are not needed to run CELLSTINE.
 
 [`development/`](development/README.md) holds maintainers' records: architecture,
 roadmap, the release checklist and the function-by-function review.

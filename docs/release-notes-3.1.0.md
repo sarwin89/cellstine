@@ -28,8 +28,10 @@ by site name, with 3.0.x, check those structures against this version.
 
 ## Faster
 
-- Moiré searches, saving and reading results take less time and memory, most of all
-  for searches with many cells or an atom limit.
+- Moiré searches run 1.5 to 6 times faster than in 3.0.2 in our
+  [measurements](verification.md#how-fast-it-is), with the same cells found. The gain is
+  largest for searches with many cells, a twist range or an atom limit.
+- Saving and reading results takes less memory.
 - `moire build --workers N` builds structures in parallel.
 
 ## Changed behaviour

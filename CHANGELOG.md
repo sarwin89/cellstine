@@ -13,8 +13,8 @@ See the [release notes](docs/release-notes-3.1.0.md).
 - Fixed: spurious high-symmetry points from rounded lattice vectors, interface
   stacking and placement in tilted cells, atom choice for divacancies picked by site
   name, per-layer values for stacks of four or more layers.
-- Performance: moiré search and results, periodic geometry, surface sites and
-  divacancies.
+- Performance: moiré searches 1.5 to 6 times faster than 3.0.2; also periodic geometry,
+  surface sites and divacancies.
 
 ## 3.0.2 (2026-09-04)
 

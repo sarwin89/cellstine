@@ -244,6 +244,48 @@ same structure in another basis are recognised with integer arithmetic, so no to
 are duplicates. Atoms are placed by enumerating the cosets of the supercell lattice, which gives every atom exactly
 once. A brute-force search kept in the repository is used to check the results.
 
+\section{How fast it is}
+
+Versions 3.0.2 and 3.1.0 were timed on the same searches, on one desktop computer. The times include saving every cell,
+and both versions found the same number of cells.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Search & Cells & 3.0.2 & 3.1.0 & Speed-up \\ \midrule
+Graphene on MoS$_2$, 60\,\Ang, 1\% per layer & 58\,544 & 50.9\,s & 10.5\,s & $4.9\times$ \\
+The same, twist $9^\circ$ to $14^\circ$ only & 10\,178 & 17.8\,s & 2.8\,s & $6.3\times$ \\
+Graphene bilayer, 200\,\Ang, up to 2000 atoms & 70 & 13.1\,s & 2.6\,s & $5.0\times$ \\
+Graphene bilayer, 100\,\Ang, no strain & 230 & 7.5\,s & 4.9\,s & $1.5\times$ \\
+MoS$_2$ bilayer, 80\,\Ang, no strain & 180 & 2.0\,s & 1.4\,s & $1.5\times$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A brute-force enumeration of supercell pairs is kept in the repository as an independent check. For a graphene bilayer up
+to 16\,\Ang{} it is about 200 times slower than the search and gives the same result.
+
+\section{Lean verification}
+
+The mathematics behind CELLSTINE has been proved in Lean~4, a proof assistant that accepts a theorem only if every step
+follows from the rules of logic. The project has 677 theorems and lemmas in 58 files, with no unproved step and no added
+axiom. The proofs were developed with Aristotle, a theorem-proving system by Harmonic. Among the results:
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Two supercells coincide after a rotation exactly when their Gram matrices are equal, so no trial angle is needed.
+\item The matrix inequality above is equivalent to the limit on principal strain. It rejects no cell within the limits and
+accepts none outside them.
+\item Two cells get the same integer label exactly when they are the same bilayer in another basis.
+\item \cmd{-{}-symmetric} lists every cell that keeps the common rotation axis.
+\item Filling the supercell places every atom exactly once.
+\item The search for nearest periodic images is complete, also in strongly skewed cells.
+\end{itemize}
+
+The proofs concern the mathematics in exact arithmetic. They do not verify the Python program, which uses floating-point
+numbers for lengths and angles. The program is tied to them by tests that check the proved statements on the running code,
+by using integers wherever a decision must be exact, and by more than 4000 automatic tests, including the brute-force
+comparison and the known angles of twisted graphene and MoS$_2$. The file \cmd{docs/verification.md} has the details.
+
 \section{Before you compute}
 
 \begin{itemize}\setlength{\itemsep}{1pt}

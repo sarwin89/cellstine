@@ -86,11 +86,13 @@ interfaces, adsorbates, defects and *k*-points.
 
 ```bash
 python -m pip install -e ".[all]" pytest
-python -m pytest tests -q
+python -m pytest tests -q -m "not slow"
 python tools/check_docs.py
 ```
 
-The full suite takes several minutes; run the files that match your change first.
+The full suite takes over ten minutes; run the files that match your change first. One
+stress test marked `slow` can take twenty minutes by itself. It runs in CI, so leave it
+out locally unless you changed `core/voids.py`.
 `check_docs.py` runs every command in the documentation.
 
 What the code does not tell you:
@@ -108,6 +110,10 @@ What the code does not tell you:
 - **Dependencies.** NumPy is the only required one. Import the others inside the
   function that needs them.
 - **New options** need `help=` text with units; a test enforces it.
+
+The mathematics is proved in Lean; the program is not. Do not tell anyone that the code is
+formally verified: say that the method's mathematics is, and point to
+[Speed and verification](docs/verification.md).
 
 [Architecture](docs/development/architecture.md) maps the packages, and
 [algorithms](docs/technical/algorithms.md) links each method to its code. Read them

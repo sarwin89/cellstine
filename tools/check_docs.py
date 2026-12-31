@@ -31,7 +31,7 @@ PAGES = [
     ROOT / "docs" / "moire-performance.md",
     *sorted((ROOT / "docs" / "workflows").glob("*.md")),
 ]
-LINKED = [*PAGES, ROOT / "AGENTS.md", ROOT / "docs" / "README.md", ROOT / "docs" / "release-notes-3.1.0.md", ROOT / "CHANGELOG.md",
+LINKED = [*PAGES, ROOT / "AGENTS.md", ROOT / "docs" / "README.md", ROOT / "docs" / "verification.md", ROOT / "docs" / "release-notes-3.1.0.md", ROOT / "CHANGELOG.md",
           ROOT / "docs" / "development" / "README.md"]
 BLOB = "https://github.com/sarwin89/cellstine/blob/main/"
 PLACEHOLDER = re.compile(r"\b[A-Z][A-Z_]{2,}\.vasp\b")

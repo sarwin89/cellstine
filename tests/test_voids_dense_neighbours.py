@@ -8,6 +8,7 @@ import pytest
 from cellstine.core import voids
 
 
+@pytest.mark.slow
 def test_dense_collinear_cluster_retains_the_known_periodic_deep_hole():
     # Each atom has 201 closer collinear neighbours. A nearest-200 cap drops
     # all transverse periodic images, although they support the largest void.
