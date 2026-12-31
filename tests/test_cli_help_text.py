@@ -61,7 +61,7 @@ def test_a_missing_file_is_one_line_and_not_a_traceback(capsys, tmp_path):
     ):
         assert main(argv) == 2
         error = capsys.readouterr().err.strip()
-        assert error.startswith("cellstine: error:") and "missing.vasp" in error
+        assert error.startswith("cellstine: error: no such file: ") and "missing.vasp" in error
         assert len(error.splitlines()) == 1
 
 

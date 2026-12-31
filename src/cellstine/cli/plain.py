@@ -102,8 +102,8 @@ def run(argv: list[str] | None = None) -> int:
         parser.error(str(exc))
     except OSError as exc:
         # A mistyped path is the user's most common slip; name it in one line.
-        named = f": {exc.filename}" if exc.filename and str(exc.filename) not in (exc.strerror or "") else ""
-        print(f"cellstine: error: {exc.strerror or exc}{named}", file=sys.stderr)
+        reason = "no such file" if isinstance(exc, FileNotFoundError) else (exc.strerror or "file problem")
+        print(f"cellstine: error: {reason}: {exc.filename or exc}", file=sys.stderr)
         return 2
     except RuntimeError as exc:
         # Only a missing optional package is a message for the user; any other
