@@ -105,4 +105,11 @@ def run(argv: list[str] | None = None) -> int:
         named = f": {exc.filename}" if exc.filename and str(exc.filename) not in (exc.strerror or "") else ""
         print(f"cellstine: error: {exc.strerror or exc}{named}", file=sys.stderr)
         return 2
+    except RuntimeError as exc:
+        # Only a missing optional package is a message for the user; any other
+        # RuntimeError is a fault in the code and keeps its traceback.
+        if not isinstance(exc.__cause__, ImportError):
+            raise
+        print(f"cellstine: error: {exc}", file=sys.stderr)
+        return 2
     return 0

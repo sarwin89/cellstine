@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 
+import pytest
+
 from cellstine.cli.parsers import build_parser
 from cellstine.core.previews import format_bilayer_candidates
 
@@ -61,3 +63,23 @@ def test_a_missing_file_is_one_line_and_not_a_traceback(capsys, tmp_path):
         error = capsys.readouterr().err.strip()
         assert error.startswith("cellstine: error:") and "missing.vasp" in error
         assert len(error.splitlines()) == 1
+
+
+def test_a_missing_optional_package_says_what_to_install(monkeypatch, capsys):
+    import importlib
+
+    main_module = importlib.import_module("cellstine.cli.main")
+
+    def without_matplotlib(args):
+        raise RuntimeError("Matplotlib is required") from ImportError("matplotlib")
+
+    monkeypatch.setattr(main_module, "execute_namespace", without_matplotlib)
+    assert main_module.main(["--plain", "view", "POSCAR"]) == 2
+    assert capsys.readouterr().err.strip() == "cellstine: error: Matplotlib is required"
+
+    def broken(args):
+        raise RuntimeError("a fault")
+
+    monkeypatch.setattr(main_module, "execute_namespace", broken)
+    with pytest.raises(RuntimeError, match="a fault"):
+        main_module.main(["--plain", "view", "POSCAR"])

@@ -5,6 +5,7 @@ For maintainers. Nothing here is needed to use CELLSTINE.
 - [Architecture](architecture.md)
 - [Roadmap](ROADMAP.md)
 - [Release checklist](release.md) and [package publication plan](publication-plan.md)
+- [Message for sharing the code](sharing-message.md)
 - [Function review](optimization/README.md): a ledger of every function as
   reviewed at commit `37d2137` (November 2026), with the
   [known limitations](optimization/release-preparation-audit.md) that review kept.

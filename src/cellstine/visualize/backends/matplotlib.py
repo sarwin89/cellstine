@@ -137,7 +137,7 @@ def _pyplot(*, show: bool = False):
     except ImportError as exc:  # pragma: no cover - depends on optional environment
         raise RuntimeError(
             "Matplotlib is required for the default static visualizations. "
-            'Install it with `pip install -e ".[viz]"`, or pass `--plotly` for the optional HTML viewer.'
+            'Install it with `python -m pip install matplotlib`, or pass `--plotly` for the optional HTML viewer.'
         ) from exc
 
 
