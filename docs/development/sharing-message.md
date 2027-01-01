@@ -33,7 +33,7 @@ code itself is tested against those results and against a brute-force search.
 You can use it without knowing Python. After installing it, type `cellstine` and answer
 the questions:
 
-    python -m pip install "cellstine[all] @ git+https://github.com/sarwin89/cellstine.git"
+    python -m pip install "cellstine[all]"
     cellstine
 
 The attached guide explains the options and conventions in six pages. The structures

@@ -31,6 +31,10 @@ The [measurements](verification.md#how-fast-it-is) now include
   give. As before, the proofs cover the mathematics, not the Python program. See
   [what is proved](verification.md#lean-verification-of-the-mathematics).
 
+## Installation
+
+From this version on, CELLSTINE is on PyPI: `python -m pip install "cellstine[all]"`.
+
 ## Changed behaviour
 
 - A limited search saves the same cells as before, but it does not count the larger cells

@@ -14,6 +14,7 @@ See the [release notes](docs/release-notes-3.2.0.md).
 - Fixed: `gram.search` with lattice vectors rounded to five decimals.
 - Added MLM to `benchmarks/compare_codes.py`.
 - Added Lean proofs of the new search to `proofs/`.
+- CELLSTINE can now be installed from PyPI: `pip install "cellstine[all]"`.
 
 ## 3.1.0 (unreleased)
 

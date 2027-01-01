@@ -50,9 +50,15 @@ The Python 3.12 CI job also records line/branch test coverage and retains
 is tracked separately in [optimization/README.md](optimization/README.md):
 coverage percentages do not prove that a function has been reviewed.
 
-The publication plan is in [publication-plan.md](publication-plan.md). It is
-planning only; do not upload packages or create release tags without a separate
-maintainer instruction.
+## Publishing
+
+Publishing a GitHub release runs `.github/workflows/publish.yml`. It builds the package,
+checks that the tag matches the version, installs and runs both files, and uploads them to
+PyPI. PyPI trusts that workflow directly (trusted publishing: owner `sarwin89`, repository
+`cellstine`, workflow `publish.yml`, environment `pypi`), so there is no token to store.
+A version on PyPI can never be replaced, only yanked. Publish only when the maintainer asks.
+
+[publication-plan.md](publication-plan.md) is the earlier planning record.
 
 Before selecting a candidate, review the
 [release preparation audit](optimization/release-preparation-audit.md) for

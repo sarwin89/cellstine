@@ -33,7 +33,7 @@ angle grid is scanned, so no commensurate angle falls between grid points.
 ## Installation
 
 ```bash
-python -m pip install "cellstine[all] @ git+https://github.com/sarwin89/cellstine.git"
+python -m pip install "cellstine[all]"
 ```
 
 `[all]` adds spglib (space groups), Matplotlib and Plotly (figures), pymatgen
