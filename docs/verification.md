@@ -143,7 +143,8 @@ structure is physically sensible. The program is connected to them in three ways
 - more than 4,000 automatic tests include the brute-force comparison above and the known
   twist angles of graphene and MoS₂.
 
-The Lean files are kept separately and are not part of this repository. Source comments
+The Lean files are in [`proofs/`](../proofs/README.md), with instructions for checking them
+yourself. GitHub compiles them whenever they change. Source comments
 name the theorem behind a step, for example `Cellstine.gram_eq_iff_exists_orthogonal`.
 The [moiré search note](../src/cellstine/moire/MOIRE_SEARCH.md#mathematical-provenance)
 lists the theorem for each step of the search.

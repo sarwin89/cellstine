@@ -17,6 +17,7 @@ See the [release notes](docs/release-notes-3.1.0.md).
   surface sites and divacancies.
 - Added `benchmarks/compare_codes.py`, which compares the search with pymatgen, hetbuilder,
   supercell-core, Twister and CellMatch.
+- Added the Lean proofs of the mathematics in `proofs/`, compiled on GitHub when they change.
 
 ## 3.0.2 (2026-09-04)
 

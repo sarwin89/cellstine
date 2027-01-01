@@ -28,8 +28,8 @@ How it works:
 - [Speed and verification](verification.md): timings, and the Lean proofs of the mathematics
 - [Search and build performance](moire-performance.md)
 
-Some technical notes cite Lean proofs by file name. Those files are kept separately
-and are not needed to run CELLSTINE.
+Some technical notes cite Lean proofs by file name. Those files are in
+[`proofs/`](../proofs/README.md) and are not needed to run CELLSTINE.
 
 [`development/`](development/README.md) holds maintainers' records: architecture,
 roadmap, the release checklist and the function-by-function review.
