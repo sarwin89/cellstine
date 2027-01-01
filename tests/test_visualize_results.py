@@ -41,6 +41,13 @@ def _frames_of(html: str) -> list[dict]:
     return json.loads(match.group(1))
 
 
+def _sorted_rows(points) -> np.ndarray:
+    """Sort atoms by position; rounding keeps noise of 1e-16 from changing the order."""
+
+    points = np.asarray(points, dtype=float)
+    return points[np.lexsort(np.round(points, 6).T[::-1])]
+
+
 def _frame_positions(frame: dict) -> np.ndarray:
     points: list[list[float]] = []
     for trace in frame["data"]:
@@ -49,7 +56,7 @@ def _frame_positions(frame: dict) -> np.ndarray:
         points.extend(
             [x, y, z] for x, y, z in zip(trace["x"], trace["y"], trace["z"])
         )
-    return np.array(sorted(points), dtype=float)
+    return _sorted_rows(points)
 
 
 def test_plotly_viewer_matches_the_written_poscar(graphene_results):
@@ -62,9 +69,7 @@ def test_plotly_viewer_matches_the_written_poscar(graphene_results):
         interlayer_distance=INTERLAYER,
     )
     structure = io.read_poscar(str(Path(made.artifacts["structures"][0])))
-    poscar_cartesian = np.array(
-        sorted((structure.positions_direct @ structure.lattice).tolist()), dtype=float
-    )
+    poscar_cartesian = _sorted_rows(structure.positions_direct @ structure.lattice)
 
     visualizer = Visualize(
         runs_root=str(workspace / "runs"), output_root=str(workspace / "output")
