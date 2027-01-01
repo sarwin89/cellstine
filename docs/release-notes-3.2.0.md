@@ -24,6 +24,13 @@ The [measurements](verification.md#how-fast-it-is) now include
 [MLM](https://github.com/anikeya9/Multi-Layer-Moire-MLM-), a multilayer code published in
 2026 ([arXiv:2605.05393](https://arxiv.org/abs/2605.05393)).
 
+## Checked
+
+- Four new Lean files prove the mathematics of the new search: combining matched vectors
+  loses no cell within the strain limits, and the shortlist is the one the full list would
+  give. As before, the proofs cover the mathematics, not the Python program. See
+  [what is proved](verification.md#lean-verification-of-the-mathematics).
+
 ## Changed behaviour
 
 - A limited search saves the same cells as before, but it does not count the larger cells
@@ -41,7 +48,4 @@ The [measurements](verification.md#how-fast-it-is) now include
 
 - A complete list of strained cells still grows very quickly with the length. Use
   `--max-candidates`, `--atoms` or `--twist` when you do not need all of them.
-- The argument behind the new way of combining vectors is not one of the Lean proofs. The
-  strain test that accepts a cell is. See
-  [the search note](../src/cellstine/moire/MOIRE_SEARCH.md#combining-matched-vectors).
 - The limitations listed for [3.1.0](release-notes-3.1.0.md#known-limitations) remain.

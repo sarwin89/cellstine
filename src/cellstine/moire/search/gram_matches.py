@@ -18,7 +18,10 @@ cell there.  Without strain this settles essentially every group, and the cost i
 number of vectors instead of the number of supercells.  Groups that fail the test, as they
 do when strain blurs neighbouring angles together, are joined pair by pair.
 
-The Loewner inequalities still decide acceptance.  This module only proposes pairs.
+The Loewner inequalities still decide acceptance.  This module only proposes pairs.  That it
+proposes every primitive pair is proved, for exact numbers, in
+``proofs/RequestProject/MatchSearch.lean``: ``Cellstine.exists_listed_near`` for the angles and
+``Cellstine.settled_group_complete`` for lone lattices.
 """
 
 from __future__ import annotations

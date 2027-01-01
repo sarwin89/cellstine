@@ -114,9 +114,10 @@ number grows as `L^2`, instead of supercells, whose number grows as `L^4`.
   reduced cell.
 
 The Löwner test decides in every case, so combining matches only changes how the pairs are
-proposed. The bound on the angle and the one-cell argument are short and are given in
-`gram_matches.py`; they are not among the Lean proofs listed below. The tests compare the
-search with brute force, with direct pairing of all matches, and with `--symmetric`.
+proposed. The bound on the angle, the cut of the circle of angles and the one-cell argument
+are proved in Lean (`proofs/RequestProject/MatchSearch.lean` and the files it imports; the
+table below lists the theorems). The proofs use exact numbers; the program widens the bounds
+slightly to allow for rounding. The tests compare the search with brute force, with direct pairing of all matches, and with `--symmetric`.
 
 ### A limited list
 
@@ -231,6 +232,15 @@ lists them against the search step or reported quantity each one justifies.
 | --- | --- |
 | commensurate pair = equal Gram forms | `Cellstine.gram_eq_iff_exists_orthogonal` |
 | the Loewner join bounds the relative deformation | `Cellstine.loewner_sandwich_iff_deformation_sandwich` |
+| every edge of an accepted cell is a match of two lattice vectors | `Cellstine.edge_is_match` |
+| its match angles lie within half the spread of the twist | `Cellstine.norm_matchAngle_sub_twist_le` |
+| so both edges fall in one group of the sorted, cut circle of angles | `Cellstine.norm_matchAngle_cell_le`, `Cellstine.exists_listed_near`, `Cellstine.gap_le_of_sub_le` |
+| the integer test for a group with one primitive cell is exact, and that cell is the only one | `Cellstine.test_iff_exists_combination`, `Cellstine.settled_group_complete` |
+| an edge with a common divisor in both layers belongs to no primitive cell | `Cellstine.isUnit_of_dvd_column`, `Cellstine.isPrimitivePair_of_minors` |
+| the second edge of a reduced cell is 60° to 120° from the first | `Cellstine.arg_mem_of_reduced` |
+| matches discarded as symmetry images or outside the twist window belong to no reported cell | `Cellstine.Fold.norm_le_magnitude_add`, `Cellstine.Fold.magnitude_mem_window`, `Cellstine.accepted_rotate_iff` |
+| an atom limit bounds the top cell and its edges | `Cellstine.lower_mul_det_le`, `Cellstine.top_cells_le`, `Cellstine.long_edge_sq_le` |
+| a limited list has the smallest cells and the whole size-strain front | `Cellstine.Pareto.lt_of_few_before`, `Cellstine.Pareto.isRecord_iff_of_cap` |
 | principal stretches obey the budget | `Cellstine.abs_le_exp_of_deformation_bound` |
 | a budget `e` is the stretch window `[exp(-e), exp(e)]` | `Cellstine.abs_log_le_iff_mem_exp_interval` |
 | the stretches are the roots of the Gram pencil | `Cellstine.det_pencil_sub_smul` |

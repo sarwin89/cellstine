@@ -289,14 +289,15 @@ graphene up to 100\,\Ang, with the same number of cells. The settings and the pr
 \section{Lean verification}
 
 The mathematics behind CELLSTINE has been proved in Lean~4, a proof assistant that accepts a theorem only if every step
-follows from the rules of logic. The project has 677 theorems and lemmas in 58 files, with no unproved step and no added
-axiom. The proofs were developed with Aristotle, a theorem-proving system by Harmonic. Among the results:
+follows from the rules of logic. The project has 728 theorems and lemmas in 62 files, with no unproved step and no added
+axiom. Most proofs were developed with Aristotle, a theorem-proving system by Harmonic. Among the results:
 
 \begin{itemize}\setlength{\itemsep}{1pt}
 \item Two supercells coincide after a rotation exactly when their Gram matrices are equal, so no trial angle is needed.
 \item The matrix inequality above is equivalent to the limit on principal strain. It rejects no cell within the limits and
 accepts none outside them.
 \item Two cells get the same integer label exactly when they are the same bilayer in another basis.
+\item Combining matched lattice vectors loses no cell within the strain limits.
 \item \cmd{-{}-symmetric} lists every cell that keeps the common rotation axis.
 \item Filling the supercell places every atom exactly once.
 \item The search for nearest periodic images is complete, also in strongly skewed cells.

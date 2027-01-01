@@ -56,6 +56,10 @@ import RequestProject.HexagonalTwist
 import RequestProject.GaussStep
 import RequestProject.VertexMerge
 import RequestProject.PlaneImages
+import RequestProject.MatchAngle
+import RequestProject.LoneLattice
+import RequestProject.MatchSelection
+import RequestProject.MatchSearch
 
 /-!
 # Machine-checked mathematics behind the CELLSTINE moiré engine
@@ -73,6 +77,16 @@ with no additional axioms; `moire/MOIRE_SEARCH.md`, `moire/TWISTED_BILAYER.md`,
 | principal stretches obey the budget | `Cellstine.abs_le_exp_of_deformation_bound` |
 | the stretches are the roots of the Gram pencil | `Cellstine.det_pencil_sub_smul` |
 | the discriminant the search evaluates is the pencil discriminant | `Cellstine.stretchDiscriminant_eq` |
+| every edge of an accepted cell is a match of two lattice vectors | `Cellstine.edge_is_match` |
+| the match angles of one cell differ by at most the spread | `Cellstine.norm_matchAngle_sub_twist_le`, `Cellstine.norm_matchAngle_cell_le` |
+| so both edges fall in one group of the sorted, cut circle of angles | `Cellstine.exists_listed_near`, `Cellstine.gap_le_of_sub_le` |
+| the integer test for a group with a single primitive cell is exact | `Cellstine.test_iff_exists_combination` |
+| and the cell reported for such a group is the only one | `Cellstine.settled_group_complete` |
+| a common divisor of an edge rules out a primitive cell | `Cellstine.isUnit_of_dvd_column` |
+| the second edge is 60° to 120° from the first | `Cellstine.arg_mem_of_reduced` |
+| discarding symmetry images and angles outside the window is safe | `Cellstine.Fold.norm_le_magnitude_add`, `Cellstine.Fold.magnitude_mem_window`, `Cellstine.accepted_rotate_iff` |
+| an atom limit bounds the top cell and its edges | `Cellstine.top_cells_le`, `Cellstine.long_edge_sq_le` |
+| a limited list has the smallest cells and the whole front | `Cellstine.Pareto.lt_of_few_before`, `Cellstine.Pareto.isRecord_iff_of_cap` |
 | a proportional pair of Gram forms is exactly isotropic | `Cellstine.stretchDiscriminant_isotropic` |
 | the principal stretches are always real | `Cellstine.stretchDiscriminant_nonneg` |
 | the reported pair really are the principal stretches | `Cellstine.stretch_sq_add_sq`, `Cellstine.stretch_mul` |

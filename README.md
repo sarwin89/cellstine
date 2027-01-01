@@ -113,7 +113,7 @@ every option.
   `--max-candidates`.
 - Compared with 3.1.0, twisted graphene up to 100 Å runs 42 times faster and strained layers
   about twice as fast, with the same number of cells.
-- The mathematics of the method is **machine-checked in Lean 4**: 677 theorems and lemmas,
+- The mathematics of the method is **machine-checked in Lean 4**: 728 theorems and lemmas,
   including that the strain test is exact and that no equivalent bilayers are confused.
 - The Python code is tested against those statements, against a brute-force search and
   against the known angles of twisted graphene and MoS₂.

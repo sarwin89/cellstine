@@ -151,8 +151,8 @@ Times depend on the computer and its load. The cells found do not.
 The mathematics behind CELLSTINE has been written out and proved in
 [Lean 4](https://lean-lang.org/) with its library Mathlib. Lean is a proof assistant: it
 accepts a theorem only if every step follows from the rules of logic, so nothing rests on
-a reader's judgement. The project has 58 files with 677 theorems and lemmas. None contains
-an unproved step (`sorry` or `admit`), and none adds an axiom of its own. The proofs were
+a reader's judgement. The project has 62 files with 728 theorems and lemmas. None contains
+an unproved step (`sorry` or `admit`), and none adds an axiom of its own. Most proofs were
 developed with [Aristotle](https://aristotle.harmonic.fun/), a theorem-proving system by
 Harmonic.
 
@@ -162,6 +162,9 @@ What is proved, in physical terms:
 | --- | --- |
 | Two supercells coincide after a rotation exactly when their metric (Gram) matrices are equal | The search can work without a trial angle |
 | The matrix inequality used to accept a cell is equivalent to the limit on principal strain | No cell within the strain limits is rejected, and none outside is accepted |
+| Both edges of a cell within the strain limits are matched vectors with nearly equal angles, and the search puts them in one group | Combining matched vectors loses no cell |
+| If all matches of a group are integer combinations of two, their cell is the only primitive one | Most groups are settled without pairing vectors |
+| A shortlist has the smallest cells and every best trade-off of size and strain | `--max-candidates` gives what the full list would |
 | The twist angle exists and is unique modulo 360° | Each cell has one well-defined angle |
 | The strain sharing used is the optimal one for the two limits | Neither layer is strained more than necessary |
 | Two cells get the same integer label exactly when they are the same bilayer in another basis | Duplicates are removed, and different structures are kept |
@@ -175,10 +178,9 @@ equivalence of defect sites.
 
 ### What this does and does not guarantee
 
-The way 3.2.0 combines matched vectors into cells is not among these proofs. Its short
-argument is in the source, and tests compare it with brute force and with pairing all matches.
 
-The proofs are about the **mathematics**, in exact arithmetic. They do not verify the
+The proofs are about the **mathematics**, in exact arithmetic. The program widens each limit
+slightly to allow for rounding, which the proofs do not cover. They do not verify the
 Python program, which uses floating-point numbers for lengths and angles, nor whether a
 structure is physically sensible. The program is connected to them in three ways:
 

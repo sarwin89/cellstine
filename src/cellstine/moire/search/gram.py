@@ -431,7 +431,8 @@ def search_smallest(config: SearchConfig, count: int) -> SearchResult:
     give the recorded ones exactly.  The first lists every cell up to a number of atoms
     that is raised until ``count`` cells fit under it.  A larger cell belongs to the front
     only if it is less strained than all of those, so the second one looks at every size
-    but allows no more strain than the best of them.
+    but allows no more strain than the best of them (``Cellstine.Pareto.isRecord_iff_of_cap``
+    and ``Cellstine.Pareto.lt_of_few_before``).
 
     When larger cells were left out ``stats["complete"]`` is false, and ``rank`` counts the
     returned cells only.

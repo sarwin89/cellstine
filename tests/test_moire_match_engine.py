@@ -132,3 +132,34 @@ def test_equal_strains_are_ranked_by_twist():
     tied = (np.diff(result.atom_counts) == 0) & (np.diff(strain) == 0)
     assert np.any(tied)
     assert np.all(np.diff(twist)[tied] >= 0)
+
+
+@pytest.mark.parametrize("name", BILAYERS)
+def test_cells_satisfy_the_statements_proved_in_lean(name):
+    """``MatchAngle.lean``, ``LoneLattice.lean`` and ``MatchSelection.lean`` on real output."""
+
+    config = bilayer(name)
+    result = search(config)
+    lower, upper = config._band
+    top = config.top_basis @ result.top_matrices
+    bottom = config.bottom_basis @ result.bottom_matrices
+
+    # norm_matchAngle_sub_twist_le: each edge turns by the twist, give or take half the spread.
+    half = 0.5 * gram_matches.match_angle_spread(lower, upper)
+    turn = np.arctan2(bottom[:, 1], bottom[:, 0]) - np.arctan2(top[:, 1], top[:, 0])
+    off = np.abs(np.angle(np.exp(1j * (turn - np.radians(result.twist_degrees)[:, None]))))
+    assert np.all(off <= half + 1e-9)
+
+    # edge_is_match, lower_mul_det_le, det_le_upper_mul: edges and areas agree in the band.
+    for ratio in (np.sum(bottom**2, axis=1) / np.sum(top**2, axis=1),
+                  (np.linalg.det(bottom) / np.linalg.det(top))[:, None]):
+        assert np.all(ratio >= lower * (1 - 1e-9)) and np.all(ratio <= upper * (1 + 1e-9))
+
+    # arg_mem_of_reduced, sqrt_three_mul_le_area: the shape of a reduced cell.
+    edges = np.sqrt(np.sum(top**2, axis=1))
+    area = np.linalg.det(top)
+    assert np.all(area >= math.sqrt(3) / 2 * edges.prod(axis=1) * (1 - 1e-9))
+
+    # isUnit_of_dvd_column: no edge of a primitive cell has a common divisor in both layers.
+    stacked = np.concatenate([result.top_matrices, result.bottom_matrices], axis=1)
+    assert np.all(np.gcd.reduce(stacked, axis=1) == 1)
