@@ -5,7 +5,7 @@ the number of atoms allowed. Bounds on size help directly: `--atoms` is applied
 while the cells are being generated.
 
 For small twist angles between two hexagonal or two square layers, use
-`--symmetric`. On the development machine (Windows, Python 3.14) the four graphene
+`--symmetric`. On the development machine (Windows, Python 3.14) the five graphene
 cells between 1.0° and 1.2°, up to 140 Å, took 29 s with the general search and
 0.2 s with `--symmetric`. Both list the same cells.
 

@@ -66,7 +66,7 @@ cellstine moire build runs/moire/<run-id>/manifest.json --indexes 2 --interlayer
 ```
 
 For small angles add `--symmetric`, which keeps only cells with the rotational
-symmetry of the two layers. This lists the four cells between 1.0° and 1.2°,
+symmetry of the two layers. This lists the five cells between 1.0° and 1.2°,
 including the 11,164-atom cell at 1.08°, in under a second of search time:
 
 ```bash
