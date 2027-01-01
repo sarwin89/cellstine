@@ -242,6 +242,7 @@ def execute_namespace(args):
                 time_reversal=not args.no_time_reversal,
                 symprec=args.symprec,
                 output_path=args.output,
+                surface=getattr(args, "surface", False),
             )
     if args.group == "interface":
         interface_tool = _workflow("Interface")()
@@ -315,6 +316,7 @@ def execute_namespace(args):
                 time_reversal=not args.no_time_reversal,
                 symprec=args.symprec,
                 output_path=args.output,
+                surface=getattr(args, "surface", False),
             )
 
     if args.group == "defect":
@@ -403,6 +405,7 @@ def execute_namespace(args):
                 time_reversal=not args.no_time_reversal,
                 symprec=args.symprec,
                 output_path=args.output,
+                surface=getattr(args, "surface", False),
             )
     if args.group == "symmetry":
         tool = _workflow("Symmetry")()
@@ -463,6 +466,7 @@ def execute_namespace(args):
                 time_reversal=not args.no_time_reversal,
                 symprec=args.symprec,
                 output_path=args.output,
+                surface=getattr(args, "surface", False),
             )
     if args.group == "view":
         return _workflow("Visualize")().structure(

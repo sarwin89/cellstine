@@ -1,7 +1,7 @@
 """Utilities for manipulating a top-side adsorbate molecule on a substrate.
 
 Three of the choices made here are choices of a *gap*, and what each of them
-guarantees is proved in ``aristotle-lean-reference/RequestProject/MoleculeFraming.lean``:
+guarantees is proved in ``proofs/RequestProject/MoleculeFraming.lean``:
 
 * The largest-gap fallback of :func:`identify_top_group` cuts sorted heights at
   that gap's midpoint (``Cellstine.height_lt_gapCut``, ``Cellstine.gapCut_lt_height``);

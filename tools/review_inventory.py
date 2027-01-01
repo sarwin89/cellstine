@@ -104,7 +104,7 @@ def main(argv=None) -> int:
     parser.add_argument("--check", action="store_true", help="Fail if coverage or review evidence is stale")
     args = parser.parse_args(argv)
     root = Path(__file__).resolve().parents[1]
-    target = root / "docs" / "optimization" / "function-review.json"
+    target = root / "docs" / "development" / "optimization" / "function-review.json"
     previous = json.loads(target.read_text(encoding="utf-8"))["functions"] if target.exists() else []
     rows = reconcile(collect_functions(root, tracked_python_files(root)), previous)
     content = json.dumps({"schema_version": 1, "functions": rows}, ensure_ascii=False, indent=2) + "\n"

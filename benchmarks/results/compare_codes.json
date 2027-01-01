@@ -1,0 +1,938 @@
+{
+ "twisted graphene": {
+  "cells": 15,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0072,
+    "found": 15
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 19.0935,
+    "found": 15
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 51.4342,
+    "found": 14
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.1366,
+    "found": 14
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 54.6088,
+    "found": 15
+   },
+   "CellMatch": {
+    "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 0.3211,
+    "found": 15
+   }
+  }
+ },
+ "graphene / hBN": {
+  "cells": 41,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0085,
+    "found": 41
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 30.1754,
+    "found": 41
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 48.0922,
+    "found": 15
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.1366,
+    "found": 11
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 36.6085,
+    "found": 23
+   },
+   "CellMatch": {
+    "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 4.243,
+    "found": 25
+   }
+  }
+ },
+ "graphene / MoS2": {
+  "cells": 82,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0103,
+    "found": 82
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 125.1534,
+    "found": 82
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 76.4967,
+    "found": 10
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.1303,
+    "found": 16
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 44.0283,
+    "found": 38
+   },
+   "CellMatch": {
+    "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 9.6216,
+    "found": 41
+   }
+  }
+ },
+ "FeSe / SrTiO3(001)": {
+  "cells": 57,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0084,
+    "found": 57
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 6.2985,
+    "found": 57
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 21.575,
+    "found": 10
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.1983,
+    "found": 12
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 26.3228,
+    "found": 29
+   },
+   "CellMatch": {
+    "status": "ok",
+    "seconds": 381.8623,
+    "found": 57
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 4.4149,
+    "found": 35
+   }
+  }
+ },
+ "graphene / FeSe": {
+  "cells": 28,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0091,
+    "found": 28
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 81.8018,
+    "found": 28
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 18.9562,
+    "found": 3
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.0932,
+    "found": 5
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 22.602,
+    "found": 3
+   },
+   "CellMatch": {
+    "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 2.936,
+    "found": 3
+   }
+  }
+ },
+ "graphene / black P": {
+  "cells": 58,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0074,
+    "found": 58
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 112.9734,
+    "found": 58
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 37.5078,
+    "found": 5
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.1822,
+    "found": 8
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 29.1663,
+    "found": 2
+   },
+   "CellMatch": {
+    "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 4.5191,
+    "found": 2
+   }
+  }
+ },
+ "1T'-WTe2 / MoS2": {
+  "cells": 2,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0094,
+    "found": 2
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 6.3276,
+    "found": 2
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 22.8325,
+    "found": 2
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.1296,
+    "found": 0
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 12.8583,
+    "found": 0
+   },
+   "CellMatch": {
+    "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 1.0502,
+    "found": 0
+   }
+  }
+ },
+ "ReS2 / graphene": {
+  "cells": 72,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0063,
+    "found": 72
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 227.1758,
+    "found": 72
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 224.4327,
+    "found": 12
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.2378,
+    "found": 19
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 90.3187,
+    "found": 0
+   },
+   "CellMatch": {
+    "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 3.8675,
+    "found": 0
+   }
+  }
+ },
+ "twisted graphene @ 10": {
+  "cells": 2,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0066,
+    "found": 2
+   },
+   "CELLSTINE --symmetric": {
+    "status": "ok",
+    "seconds": 0.0074,
+    "found": 2
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 0.0921,
+    "found": 2
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 1.1691,
+    "found": 2
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.1147,
+    "found": 2
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 2.4047,
+    "found": 2
+   },
+   "CellMatch": {
+    "status": "ok",
+    "seconds": 71.0612,
+    "found": 2
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 0.0609,
+    "found": 2
+   }
+  }
+ },
+ "twisted graphene @ 15": {
+  "cells": 5,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0101,
+    "found": 5
+   },
+   "CELLSTINE --symmetric": {
+    "status": "ok",
+    "seconds": 0.0113,
+    "found": 5
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 1.1155,
+    "found": 5
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 6.7423,
+    "found": 5
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.1517,
+    "found": 4
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 6.3336,
+    "found": 5
+   },
+   "CellMatch": {
+    "status": "ok",
+    "seconds": 389.29,
+    "found": 5
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 0.156,
+    "found": 5
+   }
+  }
+ },
+ "twisted graphene @ 20": {
+  "cells": 8,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0094,
+    "found": 8
+   },
+   "CELLSTINE --symmetric": {
+    "status": "ok",
+    "seconds": 0.0107,
+    "found": 8
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 3.9149,
+    "found": 8
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 17.9782,
+    "found": 8
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.1935,
+    "found": 8
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 15.2319,
+    "found": 8
+   },
+   "CellMatch": {
+    "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 0.2461,
+    "found": 8
+   }
+  }
+ },
+ "twisted graphene @ 30": {
+  "cells": 20,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0109,
+    "found": 20
+   },
+   "CELLSTINE --symmetric": {
+    "status": "ok",
+    "seconds": 0.0082,
+    "found": 20
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 33.2849,
+    "found": 20
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 92.4296,
+    "found": 18
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.1182,
+    "found": 17
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 56.95,
+    "found": 20
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 0.5291,
+    "found": 20
+   }
+  }
+ },
+ "twisted graphene @ 40": {
+  "cells": 37,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0086,
+    "found": 37
+   },
+   "CELLSTINE --symmetric": {
+    "status": "ok",
+    "seconds": 0.014,
+    "found": 37
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 172.0207,
+    "found": 37
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 259.2069,
+    "found": 32
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.1816,
+    "found": 31
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 202.5951,
+    "found": 37
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 0.9425,
+    "found": 37
+   }
+  }
+ },
+ "twisted graphene @ 60": {
+  "cells": 82,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0225,
+    "found": 82
+   },
+   "CELLSTINE --symmetric": {
+    "status": "ok",
+    "seconds": 0.0091,
+    "found": 82
+   },
+   "hetbuilder": {
+    "status": "stopped after 600 s"
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.1446,
+    "found": 63
+   },
+   "Twister": {
+    "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 1.6536,
+    "found": 82
+   }
+  }
+ },
+ "twisted graphene @ 80": {
+  "cells": 146,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0336,
+    "found": 146
+   },
+   "CELLSTINE --symmetric": {
+    "status": "ok",
+    "seconds": 0.0144,
+    "found": 146
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.2009,
+    "found": 83
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 2.2239,
+    "found": 146
+   }
+  }
+ },
+ "twisted graphene @ 100": {
+  "cells": 228,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0498,
+    "found": 228
+   },
+   "CELLSTINE --symmetric": {
+    "status": "ok",
+    "seconds": 0.0133,
+    "found": 228
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.2011,
+    "found": 86
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 3.2825,
+    "found": 228
+   }
+  }
+ },
+ "twisted graphene @ 150": {
+  "cells": 513,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.115,
+    "found": 513
+   },
+   "CELLSTINE --symmetric": {
+    "status": "ok",
+    "seconds": 0.0323,
+    "found": 513
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.3469,
+    "found": 84
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 8.7257,
+    "found": 487
+   }
+  }
+ },
+ "twisted graphene @ 200": {
+  "cells": 908,
+  "codes": {
+   "CELLSTINE --symmetric": {
+    "status": "ok",
+    "seconds": 0.056,
+    "found": 908
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.7909,
+    "found": 84
+   },
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.2281,
+    "found": 908
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 19.3964,
+    "found": 530
+   }
+  }
+ },
+ "twisted graphene @ 300": {
+  "cells": 2049,
+  "codes": {
+   "CELLSTINE --symmetric": {
+    "status": "ok",
+    "seconds": 0.1101,
+    "found": 2049
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 1.3069,
+    "found": 92
+   },
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.3982,
+    "found": 2049
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 45.124,
+    "found": 530
+   }
+  }
+ },
+ "graphene / MoS2 @ 10": {
+  "cells": 1,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0061,
+    "found": 1
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 0.03,
+    "found": 1
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 1.5364,
+    "found": 1
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.1166,
+    "found": 1
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 2.2488,
+    "found": 1
+   },
+   "CellMatch": {
+    "status": "ok",
+    "seconds": 65.7435,
+    "found": 1
+   },
+   "CELLSTINE, 500 cells": {
+    "status": "ok",
+    "seconds": 0.0065,
+    "found": 1
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 1.3681,
+    "found": 1
+   }
+  }
+ },
+ "graphene / MoS2 @ 15": {
+  "cells": 6,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0066,
+    "found": 6
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 0.7924,
+    "found": 6
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 10.0824,
+    "found": 3
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.126,
+    "found": 4
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 7.0033,
+    "found": 6
+   },
+   "CellMatch": {
+    "status": "ok",
+    "seconds": 203.7287,
+    "found": 6
+   },
+   "CELLSTINE, 500 cells": {
+    "status": "ok",
+    "seconds": 0.0072,
+    "found": 6
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 3.1448,
+    "found": 6
+   }
+  }
+ },
+ "graphene / MoS2 @ 20": {
+  "cells": 20,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0113,
+    "found": 20
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 17.3759,
+    "found": 20
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 27.6598,
+    "found": 7
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.1256,
+    "found": 7
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 15.6818,
+    "found": 15
+   },
+   "CellMatch": {
+    "status": "ok",
+    "seconds": 523.5252,
+    "found": 20
+   },
+   "CELLSTINE, 500 cells": {
+    "status": "ok",
+    "seconds": 0.0166,
+    "found": 20
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 5.9658,
+    "found": 15
+   }
+  }
+ },
+ "graphene / MoS2 @ 30": {
+  "cells": 278,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0138,
+    "found": 278
+   },
+   "pymatgen": {
+    "status": "ok",
+    "seconds": 411.485,
+    "found": 278
+   },
+   "hetbuilder": {
+    "status": "ok",
+    "seconds": 121.7699,
+    "found": 9
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.1669,
+    "found": 25
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 82.4075,
+    "found": 65
+   },
+   "CellMatch": {
+    "status": "stopped after 600 s"
+   },
+   "CELLSTINE, 500 cells": {
+    "status": "ok",
+    "seconds": 0.0207,
+    "found": 278
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 12.1458,
+    "found": 91
+   }
+  }
+ },
+ "graphene / MoS2 @ 40": {
+  "cells": 2123,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.0325,
+    "found": 2123
+   },
+   "pymatgen": {
+    "status": "stopped after 600 s"
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.197,
+    "found": 46
+   },
+   "Twister": {
+    "status": "ok",
+    "seconds": 319.2402,
+    "found": 100
+   },
+   "CELLSTINE, 500 cells": {
+    "status": "ok",
+    "seconds": 0.0466,
+    "found": 2123
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 14.9741,
+    "found": 214
+   }
+  }
+ },
+ "graphene / MoS2 @ 60": {
+  "cells": 46002,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.403,
+    "found": 46002
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.2959,
+    "found": 72
+   },
+   "CELLSTINE, 500 cells": {
+    "status": "ok",
+    "seconds": 0.116,
+    "found": 986
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 28.1782,
+    "found": 226
+   }
+  }
+ },
+ "graphene / MoS2 @ 80": {
+  "cells": 434676,
+  "codes": {
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 5.8695,
+    "found": 434676
+   },
+   "supercell-core": {
+    "status": "ok",
+    "seconds": 0.3018,
+    "found": 76
+   },
+   "CELLSTINE, 500 cells": {
+    "status": "ok",
+    "seconds": 0.2023,
+    "found": 1051
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 33.2704,
+    "found": 226
+   }
+  }
+ }
+}

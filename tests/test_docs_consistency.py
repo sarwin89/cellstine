@@ -11,14 +11,13 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_DOCS = [
     ROOT / "README.md",
     ROOT / "USAGE_GUIDE.md",
-    ROOT / "ROADMAP.md",
+    ROOT / "CHANGELOG.md",
     *(ROOT / "docs").glob("*.md"),
     *(ROOT / "docs" / "workflows").glob("*.md"),
 ]
 
 INTENTIONAL_HISTORY_DOCS = {
     ROOT / "docs" / "cli.md",
-    ROOT / "docs" / "aristotle-migration-timeline.md",
 }
 
 STALE_CLI_TEXT = [

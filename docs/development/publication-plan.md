@@ -1,6 +1,6 @@
 # Package publication plan
 
-Status: planning only. No upload workflow, credential change, tag, release, or package publication is authorized by the systematic-review goal.
+Status: superseded by [release.md](release.md#publishing), which describes the upload workflow added for 3.2.0. The rest is the record from before that: no upload workflow, credential change, tag, release, or package publication is authorized by the systematic-review goal.
 
 ## Candidate readiness
 
@@ -103,4 +103,4 @@ Record artifact SHA256 values and compare wheel contents with package source. Re
 5. Read back the published package version and checksums, install from PyPI in a clean environment, and check version/help and a representative workflow. Attach the approved artifacts/release notes to a GitHub Release only when that publication is also requested.
 6. If a published blocker is discovered, document its impact and prepare a new patch; consider yanking only under an explicit maintainer decision. Preserve artifact/checksum provenance and never silently replace consumed versions/tags.
 
-This plan deliberately does not create a functioning upload action. The current work expands validation and prepares a reviewable release decision while leaving the actual publication action for later authorization.
+This plan deliberately did not create a functioning upload action. The current work expands validation and prepares a reviewable release decision while leaving the actual publication action for later authorization.

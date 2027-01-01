@@ -56,13 +56,13 @@ cellstine surface sites
 cellstine interface match
 cellstine interface build
 cellstine interface registries
-cellstine adsorbate place|move|path|assemble
-cellstine defect analyse|generate|supercell|preview|path
-cellstine symmetry analyse|reduce|kpoints|kpath
+cellstine adsorbate place | move | path | assemble
+cellstine defect analyse | generate | supercell | preview | path
+cellstine symmetry analyse | reduce | lattice-reduce | kpoints | kpath
 cellstine view STRUCTURE
 ```
 
-Moiré search uses the readable flags:
+Moiré search:
 
 ```bash
 cellstine moire search TOP.vasp BOTTOM.vasp --length 20 --strain 0.01
@@ -90,15 +90,9 @@ the same option through `adsorbate assemble`.
 manifest. Advanced guided search offers NPZ first and forwards an explicit JSON
 choice. Python callers use `Moire.find(..., results_format="json")` or the same
 keyword on `run_find` and `Adsorbate.assemble`; omitting it now selects NPZ.
-These versioned archives preserve the validated JSON v2 result document and
-never use pickle; CELLSTINE's `read_results` reconstructs that document. NumPy is
-already a required dependency. Small results can remain faster as JSON; see the
-[production measurements](optimization/part-05d-portable-results.md).
-
-N-layer top-level results retain their separate experimental JSON schema;
-intermediate bilayer pair results use NPZ. Interface v1 match records retain
-actual JSON files for their existing `results_json` pointers. Existing JSON
-inputs remain readable. No positional `.dat` compatibility is introduced.
+The archives never use pickle, and `cellstine.moire.search.results.read_results`
+reads all three formats into the same dictionary. JSON files from earlier versions
+remain readable. Multi-layer results use a separate, experimental JSON format.
 
 ## Migration table
 
@@ -119,29 +113,13 @@ instead of falling through to ambiguous parser errors.
 
 ## Output model
 
-Guided bilayer search saves every accepted candidate unless a shortlist is
-requested. The direct Python `Moire.find` API retains its existing default of
-500. The short guided rigid-search path retains the400-atom cap; advanced
-questions allow an explicit opt-out. Back keeps earlier answers and reuses
-previews; failed primary and follow-up commands can reopen those answers
-without rerunning completed commands. Candidate index bounds use actual
-validated saved rows, including empty-file handling.
+- `runs/<workflow>/<run-id>/manifest.json` records inputs, parameters, files and a
+  summary.
+- `output/` holds generated structures, figures, KPOINTS files and site reports.
+- `input/` is for your own structures; `input/examples/` holds the examples.
 
-Copied command previews use POSIX quoting on Unix hosts and literal PowerShell
-quoting on Windows. PowerShell7 native argument roundtrips are checked. Legacy
-PowerShell native quote handling and the reserved literal `--%` token remain
-copy/paste limitations; guided execution passes arguments directly.
+`moire build --workers 4` calculates and writes structures in parallel. See
+[build concurrency](moire-performance.md#concurrent-structure-builds).
 
-- `runs/<workflow>/<run-id>/manifest.json` records inputs, parameters, artifacts,
-  backend, and summary metadata.
-- `output/` stores generated structures, plots, site reports, and exported files.
-- `input/` is for user source structures.
-- `input/examples/` and `output/examples/` are tracked public examples.
-
-
-For concurrent bilayer calculation and structure writing, pass `moire build
-<results> --indexes 1-12 --workers 4 --parallel-backend thread`. The backend may
-be `process` (default) or `thread`; the default worker count remains 1. Worker
-count is capped to the selection size and pending tasks are bounded. Results
-retain requested order. See [build concurrency](moire-performance.md#concurrent-structure-builds)
-for script guards, native threads and partial-output failure behavior.
+Commands shown in guided mode are quoted for the shell of your system, PowerShell on
+Windows and POSIX elsewhere.

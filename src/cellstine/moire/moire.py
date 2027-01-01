@@ -130,8 +130,9 @@ class Moire(Base):
 
         ``max_candidates`` bounds how many candidates are written: the whole
         Pareto front of size against strain is kept and the rest of the budget
-        goes to the smallest cells.  Pass ``0`` or ``None`` to record every
-        admissible supercell the search found.
+        goes to the smallest cells.  Larger cells are then neither saved nor counted,
+        which makes a long search many times faster.  Pass ``0`` or ``None`` to record
+        every admissible supercell.
 
         Each layer is searched in its primitive in-plane cell, so a layer given
         as a supercell of itself does not multiply every reported cell by that
@@ -173,6 +174,12 @@ class Moire(Base):
             results_format=results_format,
         )
 
+        # A limited search stops before it has counted the larger cells.
+        note = (
+            {}
+            if run.result.stats.get("complete", True)
+            else {"note": "larger cells exist that were neither saved nor counted"}
+        )
         manifest_start = time.perf_counter()
         timings = dict(run.timings)
         manifest_path = self.write_manifest(
@@ -189,6 +196,7 @@ class Moire(Base):
             summary={
                 "candidate_count": len(run.candidates),
                 "candidates_found": len(run.result),
+                **note,
                 "pareto_candidate_count": int(run.result.pareto_optimal.sum()),
                 "search_branch": str(run.result.stats.get("branch", "general")),
                 "top_layer_index": int(run.layer_index["top"]),
@@ -214,6 +222,7 @@ class Moire(Base):
             summary={
                 "candidate_count": len(run.candidates),
                 "candidates_found": len(run.result),
+                **note,
                 "pareto_candidate_count": int(run.result.pareto_optimal.sum()),
                 "workflow_total_s": round(timings["workflow_total_s"], 6),
             },

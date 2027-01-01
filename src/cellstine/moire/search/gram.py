@@ -1,10 +1,9 @@
 """Native vectorised Gram-form search for commensurate bilayer supercells.
 
-The engine enumerates reduced positive-definite Gram forms, folds them by the
-point group of each layer, joins the two families through the Loewner
-inequalities implied by the strain budgets, and finishes in closed form with
-Lagrange--Gauss gauge reduction, metric vector shells, reduced-basis arc
-generation and a four-probe bucketed Gram join.
+The engine matches single lattice vectors of the two layers by length, groups the
+matches by the rotation they imply, and combines them into supercells whose metric
+(Gram) forms satisfy the Loewner inequalities implied by the strain budgets; see
+:mod:`cellstine.moire.search.gram_matches`.  The twist angle is never scanned.
 
 ``top_strain`` and ``bottom_strain`` are absolute bounds on principal logarithmic
 (Hencky) strain.  A budget ``e`` therefore permits principal stretches in
@@ -29,9 +28,11 @@ from __future__ import annotations
 
 import math
 import time
+from dataclasses import fields, replace
 
 import numpy as np
 
+from ...core.symmetry2d import cartesian_rotation_angles
 from .gram_config import (
     SearchConfig,
     SearchResult,
@@ -39,13 +40,8 @@ from .gram_config import (
     _REL,
 )
 from .gram_lattice import (
-    _BottomIndex,
-    _Table,
-    _basis_table,
     _expand,
     _first_per_key,
-    _fold_bases,
-    _fold_sublattices,
     _gauge_group,
     _gram_of_basis,
     _gram_triples,
@@ -55,17 +51,21 @@ from .gram_lattice import (
     _proper_subgroup,
     _reduce_basis,
     _vector_orbit_representatives,
-    _vector_table,
 )
-from .gram_lattice import _hermite_normal_form
+from .gram_matches import _ANGLE_PAD, match_angle_spread, matched_pairs
 from .gram_pairs import (
     _canonical_pair_keys,
-    _join_candidates,
     _primitive_pair_keys,
     _shape_mask,
     _twist_angles,
 )
-from .gram_report import _finalize, _twist_window_mask, coincidence_index
+from .gram_report import (
+    _finalize,
+    _folded_twist_magnitude,
+    coincidence_index,
+    has_untwisted_mirror,
+    ranking_strain,
+)
 
 __all__ = [
     "SearchConfig",
@@ -73,30 +73,9 @@ __all__ = [
     "SymmetricBranchUnavailable",
     "coincidence_index",
     "search",
+    "search_smallest",
     "symmetric_branch_applies",
 ]
-
-def _class_invariant_filter(config: SearchConfig, twist: np.ndarray, indices: np.ndarray):
-    """Rows to keep before classes are formed, with how many each test dropped.
-
-    Both tests read a quantity shared by every pair of a class -- the folded
-    twist magnitude and the coincidence index -- so a class is kept or dropped
-    whole and the representatives chosen afterwards are the ones the full set
-    would give.  Imprimitive pairs are only reported when asked for, and keying
-    them is most of the work of a rigid search.
-    """
-
-    keep = _twist_window_mask(config, twist)
-    outside_window = 0 if keep is None else int(len(keep) - np.count_nonzero(keep))
-    imprimitive = 0
-    if config.primitive_only and len(indices):
-        primitive = indices == 1
-        imprimitive = int(len(primitive) - np.count_nonzero(primitive))
-        keep = primitive if keep is None else keep & primitive
-    if keep is not None and np.all(keep):
-        keep = None
-    return keep, outside_window, imprimitive
-
 
 def _common_basis_keys(
     top_matrices: np.ndarray, bottom_matrices: np.ndarray, indices: np.ndarray | None = None
@@ -126,6 +105,50 @@ def _common_basis_keys(
     return keys
 
 
+def _angle_representatives(config: SearchConfig, spread: float):
+    """Mask of match angles that keeps one representative of every twist.
+
+    The reported twist is the smallest in magnitude among the images under the layer
+    symmetries.  A match of an acceptable pair lies within half a spread of its twist, and
+    the folded magnitude changes no faster than the angle, so cutting with that much slack
+    keeps every match of the representative.
+    """
+
+    slack = spread + _ANGLE_PAD
+    window = config.twist_window_radians
+    mirrored = config.fold_symmetry and has_untwisted_mirror(config)
+
+    def mask(angle: np.ndarray) -> np.ndarray:
+        keep = np.ones(len(angle), dtype=bool)
+        if not config.fold_symmetry and window is None:
+            return keep
+        magnitude = _folded_twist_magnitude(config, angle)
+        if window is not None:
+            keep &= (magnitude >= window[0] - slack) & (magnitude <= window[1] + slack)
+        if config.fold_symmetry:
+            keep &= np.abs(angle) <= magnitude + 2.0 * slack
+            if mirrored:
+                keep &= angle >= -slack
+        return keep
+
+    return mask
+
+
+def _common_rotations(config: SearchConfig, top_gauge: np.ndarray) -> np.ndarray:
+    """Top-layer rotations whose angle is also a symmetry of the bottom layer."""
+
+    identity = np.eye(2, dtype=np.int64)[None, :, :]
+    if not config.fold_symmetry:
+        return identity
+    group = _proper_subgroup(np.asarray(config.top_group, dtype=np.int64))
+    order = math.gcd(
+        len(group), len(_proper_subgroup(np.asarray(config.bottom_group, dtype=np.int64)))
+    )
+    turns = cartesian_rotation_angles(config.top_basis, group) * order / (2.0 * math.pi)
+    shared = np.abs(turns - np.round(turns)) < 1e-4
+    return _gauge_group(group[shared], top_gauge)
+
+
 def _general_search(config: SearchConfig) -> SearchResult:
     clock = time.perf_counter
     started = clock()
@@ -133,188 +156,73 @@ def _general_search(config: SearchConfig) -> SearchResult:
     length_scale = _internal_length_scale(config)
     top_basis, top_gauge = _reduce_basis(config.top_basis / length_scale)
     bottom_basis, bottom_gauge = _reduce_basis(config.bottom_basis / length_scale)
-    top_metric, bottom_metric = _gram_of_basis(top_basis), _gram_of_basis(bottom_basis)
-    max_length = config.max_length / length_scale
-    min_length = None if config.min_length is None else config.min_length / length_scale
-    max_squared = max_length * max_length
-    min_squared = 0.0 if min_length is None else min_length * min_length
-    top_area = float(np.sqrt(np.linalg.det(top_metric)))
-    bottom_area = float(np.sqrt(np.linalg.det(bottom_metric)))
-    if config.fold_symmetry:
-        top_group = _proper_subgroup(_gauge_group(config.top_group, top_gauge))
-        bottom_group = _proper_subgroup(_gauge_group(config.bottom_group, bottom_gauge))
-    else:
-        top_group = bottom_group = np.eye(2, dtype=np.int64)[None, :, :]
-
-    top_vectors = _vector_table(top_metric, top_basis, max_squared)
-    bottom_vectors = _vector_table(bottom_metric, bottom_basis, upper * max_squared)
-    after_vectors = clock()
-
-    area_squared_max = None
-    top_keep_index = bottom_keep_index = None
+    top_area, bottom_area = np.linalg.det(top_basis), np.linalg.det(bottom_basis)
+    max_squared = (config.max_length / length_scale) ** 2
+    max_area = math.inf
     if config.max_atoms is not None:
-        multiplicity_cap = config.max_atoms / (
+        # A reduced cell of bounded area and aspect ratio has a bounded long side.
+        cells = config.max_atoms / (
             config.top_atoms + config.bottom_atoms * lower * top_area / bottom_area
         )
-        area_squared_max = (multiplicity_cap * top_area) ** 2
-        # The atom bound of a row depends on its index alone, and every image of a
-        # row under folding has the same index, so applying it while the tables
-        # are generated keeps exactly the rows the later filter used to keep
-        # without ever holding the rest.
-        top_weight = config.top_atoms + config.bottom_atoms * lower * top_area / bottom_area
-        bottom_weight = config.bottom_atoms + config.top_atoms * bottom_area / (upper * top_area)
-        top_keep_index = lambda index: index * top_weight <= config.max_atoms  # noqa: E731
-        bottom_keep_index = lambda index: index * bottom_weight <= config.max_atoms  # noqa: E731
-    first_top = (
-        np.nonzero(_vector_orbit_representatives(top_vectors.vectors, top_group))[0]
-        if config.fold_symmetry
-        else None
-    )
-    top = _basis_table(
-        top_vectors,
-        top_metric,
-        partner=False,
-        first_indices=first_top,
-        area_squared_max=area_squared_max,
-        keep_index=top_keep_index,
-    )
-    top_unfolded = len(top)
-    top = top.take(_first_per_key(_hermite_normal_form(top.first, top.second)))
-    if config.fold_symmetry and len(top_group) > 1:
-        top = top.take(_fold_sublattices(top.first, top.second, top_group))
-    top_after_fold = len(top)
-    top = top.take(_shape_mask(top, config))
-    if min_squared > 0.0:
-        top = top.take(top.g11 >= min_squared * (1.0 - _REL))
-    after_top = clock()
-
-    first_bottom = (
-        np.nonzero(_vector_orbit_representatives(bottom_vectors.vectors, bottom_group))[0]
-        if config.fold_symmetry
-        else None
-    )
-    bottom = _basis_table(
-        bottom_vectors,
-        bottom_metric,
-        partner=True,
-        lower=lower,
-        upper=upper,
-        first_indices=first_bottom,
-        keep_index=bottom_keep_index,
-    )
-    bottom_unfolded = len(bottom)
-    if config.fold_symmetry and len(bottom_group) > 1:
-        bottom = bottom.take(_fold_bases(bottom.first, bottom.second, bottom_group))
-    bottom_after_fold = len(bottom)
-    # Proven necessary transfers of the top shape/length/atom filters.
-    keep = bottom.g22 <= (
-        (upper / lower)
-        * config.max_aspect_ratio**2
-        * bottom.g11
-        * (1.0 + _REL)
-    )
-    cosine_limit = max(
-        abs(math.cos(math.radians(config.min_cell_angle_deg))),
-        abs(math.cos(math.radians(config.max_cell_angle_deg))),
-    )
-    coefficient = (lower * cosine_limit + upper - lower) ** 2
-    keep &= lower**2 * bottom.g12**2 <= (
-        coefficient * bottom.g11 * bottom.g22 * (1.0 + _REL)
-    )
-    bottom = bottom.take(keep)
-    if min_squared > 0.0:
-        threshold = lower * min_squared * (1.0 - _REL)
-        bottom = bottom.take((bottom.g11 >= threshold) & (bottom.g22 >= threshold))
-    after_bottom = clock()
-
-    if len(top) == 0 or len(bottom) == 0:
-        top_rows = bottom_rows = np.zeros(0, dtype=np.int64)
-    else:
-        index = _BottomIndex(bottom, lower, upper)
-        top_rows, sorted_bottom_rows = _join_candidates(top, index, lower, upper)
-        bottom_rows = index.order[sorted_bottom_rows]
-    after_join = clock()
-    if config.max_atoms is not None:
-        exact_atoms = (
-            top.index[top_rows] * config.top_atoms
-            + bottom.index[bottom_rows] * config.bottom_atoms
-            <= config.max_atoms
-        )
-        top_rows, bottom_rows = top_rows[exact_atoms], bottom_rows[exact_atoms]
-
-    top_first, top_second = top.first[top_rows], top.second[top_rows]
-    bottom_first, bottom_second = bottom.first[bottom_rows], bottom.second[bottom_rows]
-    p11, p12, p22 = top.g11[top_rows], top.g12[top_rows], top.g22[top_rows]
-    q11, q12, q22 = (
-        bottom.g11[bottom_rows],
-        bottom.g12[bottom_rows],
-        bottom.g22[bottom_rows],
-    )
-    top_multiplicity, bottom_multiplicity = top.index[top_rows], bottom.index[bottom_rows]
-    twist = _twist_angles(
+        max_area = cells * top_area * (1.0 + 1e-9)
+        longest = max_area * config.max_aspect_ratio * 2.0 / math.sqrt(3.0)
+        max_squared = min(max_squared, longest * (1.0 + 1e-6))
+    top, bottom, top_gram, bottom_gram, counts = matched_pairs(
+        config,
         top_basis,
         bottom_basis,
-        top_first,
-        top_second,
-        bottom_first,
-        bottom_second,
+        max_squared,
+        _angle_representatives(config, match_angle_spread(lower, upper)),
+        _common_rotations(config, top_gauge),
+        max_area,
     )
-    top_matrices_reduced = np.stack([top_first, top_second], axis=2)
-    bottom_matrices_reduced = np.stack([bottom_first, bottom_second], axis=2)
-    indices = coincidence_index(top_matrices_reduced, bottom_matrices_reduced)
-    keep, outside_window, imprimitive = _class_invariant_filter(config, twist, indices)
-    if keep is not None:
-        top_matrices_reduced = top_matrices_reduced[keep]
-        bottom_matrices_reduced = bottom_matrices_reduced[keep]
-        p11, p12, p22 = p11[keep], p12[keep], p22[keep]
-        q11, q12, q22 = q11[keep], q12[keep], q22[keep]
-        top_multiplicity = top_multiplicity[keep]
-        bottom_multiplicity = bottom_multiplicity[keep]
-        twist, indices = twist[keep], indices[keep]
-    pair_keys = _common_basis_keys(top_matrices_reduced, bottom_matrices_reduced, indices)
-    unique = _first_per_key(pair_keys)
-    top_matrices_reduced = top_matrices_reduced[unique]
-    bottom_matrices_reduced = bottom_matrices_reduced[unique]
-    p11, p12, p22 = p11[unique], p12[unique], p22[unique]
-    q11, q12, q22 = q11[unique], q12[unique], q22[unique]
-    top_multiplicity = top_multiplicity[unique]
-    bottom_multiplicity = bottom_multiplicity[unique]
-    twist, indices = twist[unique], indices[unique]
-    top_matrices = top_gauge @ top_matrices_reduced
-    bottom_matrices = bottom_gauge @ bottom_matrices_reduced
+    after_pairs = clock()
+
+    top_multiplicity = top[:, 0, 0] * top[:, 1, 1] - top[:, 0, 1] * top[:, 1, 0]
+    bottom_multiplicity = (
+        bottom[:, 0, 0] * bottom[:, 1, 1] - bottom[:, 0, 1] * bottom[:, 1, 0]
+    )
+    keep = _shape_mask(top_gram[:, 0], top_gram[:, 1], top_gram[:, 2], config)
+    if config.min_length is not None:
+        keep &= top_gram[:, 0] >= (config.min_length / length_scale) ** 2 * (1.0 - _REL)
+    if config.max_atoms is not None:
+        keep &= (
+            top_multiplicity * config.top_atoms + bottom_multiplicity * config.bottom_atoms
+            <= config.max_atoms
+        )
+    indices = coincidence_index(top, bottom)
+    imprimitive = 0
+    if config.primitive_only:
+        imprimitive = int(np.count_nonzero(indices != 1))
+        keep &= indices == 1
+    rows = np.flatnonzero(keep)
+    if not (config.fold_symmetry and config.primitive_only):
+        # Otherwise the symmetry folding of the report removes these repeats as well.
+        rows = rows[_first_per_key(_common_basis_keys(top[rows], bottom[rows], indices[rows]))]
+    top, bottom = top[rows], bottom[rows]
+    twist = _twist_angles(
+        top_basis, bottom_basis, top[:, :, 0], top[:, :, 1], bottom[:, :, 0], bottom[:, :, 1]
+    )
     stats = {
         "branch": "general",
-        "n_top_rows": len(top),
-        "n_bottom_rows": len(bottom),
-        "n_top_rows_unfolded": top_unfolded,
-        "n_bottom_rows_unfolded": bottom_unfolded,
-        "n_top_rows_after_fold": top_after_fold,
-        "n_bottom_rows_after_fold": bottom_after_fold,
-        "n_outside_twist_window_join": outside_window,
+        **counts,
         "n_imprimitive_rows_join": imprimitive,
-        "group_order_top": int(len(top_group)),
-        "group_order_bottom": int(len(bottom_group)),
-        "n_shells_top": top_vectors.shell_count,
-        "n_shells_bottom": bottom_vectors.shell_count,
-        "t_vectors": after_vectors - started,
-        "t_top_table": after_top - after_vectors,
-        "t_bottom_table": after_bottom - after_top,
-        "t_join": after_join - after_bottom,
-        "t_finish": clock() - after_join,
+        "t_join": after_pairs - started,
+        "t_finish": clock() - after_pairs,
         "t_total": clock() - started,
     }
     return _finalize(
         config,
-        top_matrices,
-        bottom_matrices,
-        np.stack([p11, p12, p22], axis=1),
-        np.stack([q11, q12, q22], axis=1),
-        top_multiplicity,
-        bottom_multiplicity,
+        top_gauge @ top,
+        bottom_gauge @ bottom,
+        top_gram[rows],
+        bottom_gram[rows],
+        top_multiplicity[rows],
+        bottom_multiplicity[rows],
         twist,
         stats,
         length_scale,
-        coincidence=indices,
+        coincidence=indices[rows],
     )
 
 
@@ -447,15 +355,7 @@ def _symmetric_search(config: SearchConfig) -> SearchResult:
     q11, q12, q22 = _gram_triples(
         bottom_metric, bottom_first_result, bottom_second_result
     )
-    shape_table = _Table(
-        top_first_result,
-        top_second_result,
-        p11,
-        p12,
-        p22,
-        top_index[top_rows],
-    )
-    shape_keep = _shape_mask(shape_table, config)
+    shape_keep = _shape_mask(p11, p12, p22, config)
     top_first_result, top_second_result = (
         top_first_result[shape_keep],
         top_second_result[shape_keep],
@@ -518,3 +418,83 @@ def search(config: SearchConfig) -> SearchResult:
     if not isinstance(config, SearchConfig):
         raise TypeError("search expects a SearchConfig")
     return _symmetric_search(config) if config.symmetric else _general_search(config)
+
+
+#: Cells listed before the strain of larger ones is bounded; enough that the bound is tight.
+_LISTED_AT_LEAST = 500
+
+
+def search_smallest(config: SearchConfig, count: int) -> SearchResult:
+    """The ``count`` smallest cells and the whole size--strain front, without the rest.
+
+    A strained search of long cells accepts hundreds of thousands of them.  Two searches
+    give the recorded ones exactly.  The first lists every cell up to a number of atoms
+    that is raised until ``count`` cells fit under it.  A larger cell belongs to the front
+    only if it is less strained than all of those, so the second one looks at every size
+    but allows no more strain than the best of them (``Cellstine.Pareto.isRecord_iff_of_cap``
+    and ``Cellstine.Pareto.lt_of_few_before``).
+
+    When larger cells were left out ``stats["complete"]`` is false, and ``rank`` counts the
+    returned cells only.
+    """
+
+    if config.is_rigid or config.symmetric or count <= 0:
+        return search(config)
+    top_area, bottom_area = (
+        abs(float(np.linalg.det(basis))) for basis in (config.top_basis, config.bottom_basis)
+    )
+    lower, upper = config._band
+    # Atoms per top primitive cell of a bilayer, at most, and the largest admissible cell.
+    density = config.top_atoms + config.bottom_atoms * upper * top_area / bottom_area
+    ceiling = density * config.max_length**2 / top_area * (1.0 + 1e-6) + 1.0
+    if config.max_atoms is not None:
+        ceiling = min(ceiling, config.max_atoms)
+    wanted = max(int(count), _LISTED_AT_LEAST)
+    cap = 64.0 * density
+    started = time.perf_counter()
+    while True:
+        if cap >= ceiling:
+            return search(config)
+        small = search(replace(config, max_atoms=int(cap)))
+        listed = len(small)
+        if listed >= wanted:
+            break
+        # The number of cells grows about as the third power of their size.  Listing them
+        # all is quicker than bounding them when few are left out.
+        if listed and listed * (ceiling / cap) ** 3 < 20 * wanted:
+            return search(config)
+        cap *= min(4.0, max(1.3, (1.3 * wanted / max(listed, 1)) ** (1.0 / 3.0)))
+    best = float(ranking_strain(small.principal_strains).min())
+    parts = [(small, np.arange(len(small)))]
+    share = best * (1.0 + 1e-6) / config._budget
+    if best > _REL and share < 1.0:
+        calm = search(
+            replace(
+                config,
+                top_strain=config.top_strain * share,
+                bottom_strain=config.bottom_strain * share,
+            )
+        )
+        rows = np.flatnonzero(calm.atom_counts > int(cap))
+        if len(rows):
+            strain = ranking_strain(calm.principal_strains[rows])
+            previous = np.minimum.accumulate(np.concatenate([[best], strain[:-1]]))
+            parts.append((calm, rows[strain < previous]))
+    stats = {
+        **small.stats,
+        "complete": False,
+        "n_accepted": sum(len(rows) for _, rows in parts),
+        "t_total": time.perf_counter() - started,
+    }
+    columns = {
+        field.name: np.concatenate([getattr(part, field.name)[rows] for part, rows in parts])
+        for field in fields(SearchResult)
+        if field.name != "stats"
+    }
+    columns["rank"] = np.arange(1, stats["n_accepted"] + 1, dtype=np.int64)
+    columns["pareto_optimal"] = np.concatenate(
+        [small.pareto_optimal, np.ones(stats["n_accepted"] - len(small), dtype=bool)]
+    )
+    columns["sharing_fraction"] = np.full(stats["n_accepted"], config._sharing)
+    stats["n_pareto"] = int(columns["pareto_optimal"].sum())
+    return SearchResult(**columns, stats=stats)

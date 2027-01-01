@@ -1,30 +1,35 @@
-# CELLSTINE Documentation
+# Documentation
 
-This folder contains the public documentation for CELLSTINE. Start with the quickstart if you want to run examples, or jump to a workflow page if you already know what you want to build.
+Start here:
 
-## Guides
+- [Tutorial](quickstart.md): every workflow with the example structures
+- [The guide as a PDF](CELLSTINE-guide.pdf), to read or share
+- [Conventions and handles](conventions.md): twist sign, strain, registry, *k*-space and tolerances
 
-- [Quickstart](quickstart.md)
-- [CLI and interactive mode](cli.md)
-- [Architecture](architecture.md)
-- [Codebase inventory](codebase-inventory.md)
-- [Technical algorithms map](technical/algorithms.md)
-- [Moire search performance](moire-performance.md)
-- [Release checklist](release.md)
-- [v3.1.0 release notes](release-notes-3.1.0.md)
-- [Release preparation audit and known limitations](optimization/release-preparation-audit.md)
-- [Package publication plan](publication-plan.md)
+One page per task:
 
-## Workflows
-
-- [Moire and supermoire](workflows/moire.md)
-- [Adsorbate and molecule placement](workflows/adsorbate.md)
-- [Interface and surface generation](workflows/interface.md)
+- [Moiré bilayers](workflows/moire.md)
+- [Surfaces and interfaces](workflows/interface.md)
+- [Adsorbates](workflows/adsorbate.md)
 - [Defects](workflows/defect.md)
-- [Symmetry](workflows/symmetry.md)
+- [Symmetry, *k*-meshes and band paths](workflows/symmetry.md)
 
-## Example Data
+Reference:
 
-Tracked examples live in `input/examples/`. Generated structures, plots,
-manifests, package builds, and local test artifacts stay in ignored directories
-such as `output/`, `runs/`, `dist/`, and `.pytest-*/`.
+- [Command line and guided mode](cli.md)
+- [Usage guide](../USAGE_GUIDE.md), including the Python interface
+- Release notes for [3.2.0](release-notes-3.2.0.md) and [3.1.0](release-notes-3.1.0.md), and the [changelog](../CHANGELOG.md)
+
+How it works:
+
+- [Algorithms](technical/algorithms.md)
+- [The moiré search](../src/cellstine/moire/MOIRE_SEARCH.md) and
+  [twisted hexagonal bilayers](../src/cellstine/moire/TWISTED_BILAYER.md)
+- [Speed and verification](verification.md): timings, and the Lean proofs of the mathematics
+- [Search and build performance](moire-performance.md)
+
+Some technical notes cite Lean proofs by file name. Those files are in
+[`proofs/`](../proofs/README.md) and are not needed to run CELLSTINE.
+
+[`development/`](development/README.md) holds maintainers' records: architecture,
+roadmap, the release checklist and the function-by-function review.

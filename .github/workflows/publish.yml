@@ -1,0 +1,61 @@
+name: Publish to PyPI
+
+# Runs when a GitHub release is published. PyPI trusts this workflow directly
+# (trusted publishing), so no token is stored anywhere.
+
+permissions:
+  contents: read
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  build:
+    name: Build and check the package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          python -m pip install build twine
+          python -m build --sdist --wheel
+          python -m twine check --strict dist/*
+      - name: Check that the tag matches the package version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          test -f "dist/cellstine-${TAG#v}-py3-none-any.whl"
+          test -f "dist/cellstine-${TAG#v}.tar.gz"
+      - name: Install both files and run them
+        run: |
+          for file in dist/*; do
+            python -m venv --clear check
+            check/bin/python -m pip install "$file"
+            check/bin/cellstine --version
+            check/bin/cellstine moire search input/examples/graph.vasp input/examples/graph.vasp --length 20 --rigid
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Upload to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/cellstine/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

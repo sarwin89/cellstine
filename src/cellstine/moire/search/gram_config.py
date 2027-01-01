@@ -18,8 +18,6 @@ from ...core.symmetry2d import lattice_point_group, proper_subgroup
 _TWO_PI = 2.0 * np.pi
 _REL = 1e-9
 _SLACK = 1e-9
-_SHELL_RATIO = 1.6
-_JOIN_CHUNK = 2048
 _CERTIFICATION_MARGIN = 1e-10
 _STRAIN_BUDGET_TOLERANCE = 1e-9
 # Width of the acceptance window when both strain budgets are zero.  A rigid

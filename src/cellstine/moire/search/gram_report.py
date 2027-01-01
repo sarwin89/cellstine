@@ -26,8 +26,8 @@ from .gram_lattice import _first_per_key
 from .gram_pairs import (
     _canonical_pair_keys,
     _loewner_mask,
-    _pair_orbit_keys,
     _pareto_front,
+    _pair_orbit_keys,
     _primitive_orbit_keys,
     _primitive_pair_keys,
     _stretches_from_gram,
@@ -44,6 +44,13 @@ _ANGLE_WINDOW_TOLERANCE = 1e-7
 #: can never cross it, and the exact window applied after folding still decides
 #: every borderline candidate.
 _EARLY_WINDOW_SLACK = 1e-5
+
+
+def _distinct_offsets(offsets: np.ndarray) -> np.ndarray:
+    """Angles that differ modulo a full turn; symmetry products repeat each many times."""
+
+    wrapped = np.sort(np.mod(np.asarray(offsets, dtype=float).ravel() + 1e-3, _TWO_PI)) - 1e-3
+    return wrapped[np.diff(wrapped, prepend=-1.0) > 1e-9] if len(wrapped) else wrapped
 
 
 def _folded_twist_magnitude(config: SearchConfig, twist: np.ndarray) -> np.ndarray:
@@ -69,9 +76,8 @@ def _folded_twist_magnitude(config: SearchConfig, twist: np.ndarray) -> np.ndarr
     ]
     top_angles = cartesian_rotation_angles(config.top_basis, top_proper)
     bottom_angles = cartesian_rotation_angles(config.bottom_basis, bottom_proper)
-    offsets = {float(phi_bottom - phi_top) for phi_top in top_angles for phi_bottom in bottom_angles}
     magnitude = np.full(angles.shape, np.inf)
-    for offset in offsets:
+    for offset in _distinct_offsets(bottom_angles[:, None] - top_angles[None, :]):
         magnitude = np.minimum(magnitude, np.abs(_wrap_angle(angles + offset)))
     top_improper = top_group[
         top_group[:, 0, 0] * top_group[:, 1, 1] - top_group[:, 0, 1] * top_group[:, 1, 0] < 0
@@ -82,10 +88,23 @@ def _folded_twist_magnitude(config: SearchConfig, twist: np.ndarray) -> np.ndarr
     ]
     top_axes = cartesian_mirror_angles(config.top_basis, top_improper)
     bottom_axes = cartesian_mirror_angles(config.bottom_basis, bottom_improper)
-    mirror_offsets = {float(psi_bottom - psi_top) for psi_top in top_axes for psi_bottom in bottom_axes}
-    for offset in mirror_offsets:
+    for offset in _distinct_offsets(bottom_axes[:, None] - top_axes[None, :]):
         magnitude = np.minimum(magnitude, np.abs(_wrap_angle(-angles + offset)))
     return magnitude
+
+
+def has_untwisted_mirror(config: SearchConfig) -> bool:
+    """Whether a mirror of each layer shares its axis, which makes ``-theta`` equal ``theta``."""
+
+    axes = []
+    for basis, group in (
+        (config.top_basis, config.top_group),
+        (config.bottom_basis, config.bottom_group),
+    ):
+        determinant = group[:, 0, 0] * group[:, 1, 1] - group[:, 0, 1] * group[:, 1, 0]
+        axes.append(cartesian_mirror_angles(basis, group[determinant < 0]))
+    difference = _wrap_angle(axes[1][:, None] - axes[0][None, :])
+    return bool(np.any(np.abs(difference) < _ANGLE_WINDOW_TOLERANCE))
 
 
 def _twist_window_mask(config: SearchConfig, twist: np.ndarray) -> np.ndarray | None:
@@ -438,6 +457,18 @@ def _canonical_twist(
         for right, psi_bottom in zip(bottom_improper, bottom_axes):
             combinations.append((int(left), int(right), -1.0, float(psi_bottom - psi_top)))
 
+    # Products of layer symmetries reach the same angle along several routes; the first
+    # one listed stands for all of them.
+    distinct: list[tuple[int, int, float, float]] = []
+    for combination in combinations:
+        if not any(
+            combination[2] == other[2]
+            and abs(_wrap_angle(combination[3] - other[3])) < 1e-9
+            for other in distinct
+        ):
+            distinct.append(combination)
+    combinations = distinct
+
     best_angle = None
     best_score = None
     best_choice = None
@@ -449,10 +480,10 @@ def _canonical_twist(
             best_score = score
             best_choice = np.zeros(count, dtype=np.int64)
             continue
-        better = score < best_score
-        best_angle = np.where(better, candidate, best_angle)
-        best_score = np.where(better, score, best_score)
-        best_choice = np.where(better, index, best_choice)
+        better = np.flatnonzero(score < best_score)
+        best_angle[better] = candidate[better]
+        best_score[better] = score[better]
+        best_choice[better] = index
 
     new_top = np.array(top_matrices, dtype=np.int64, copy=True)
     new_bottom = np.array(bottom_matrices, dtype=np.int64, copy=True)
@@ -460,9 +491,44 @@ def _canonical_twist(
         selection = best_choice == index
         if not np.any(selection):
             continue
-        new_top[selection] = top_group[left] @ new_top[selection]
-        new_bottom[selection] = bottom_group[right] @ new_bottom[selection]
+        for group, member, matrices in (
+            (top_group, left, new_top),
+            (bottom_group, right, new_bottom),
+        ):
+            if not np.array_equal(group[member], identity):
+                chosen = matrices[selection]
+                matrices[selection] = _matmul2(
+                    np.broadcast_to(group[member], chosen.shape), chosen
+                )
     return new_top, new_bottom, best_angle
+
+
+def ranking_strain(principal_strains: np.ndarray) -> np.ndarray:
+    """Largest principal strain, rounded so that equal strains compare as equal.
+
+    Different twists often share one size and one strain exactly, and the last digits of
+    the computed strain would otherwise decide which of them is listed first.
+    """
+
+    return np.round(np.abs(principal_strains).max(axis=1, initial=0.0), 12)
+
+
+def _ranking(atoms, strain, twist, keys) -> np.ndarray:
+    """Order by atoms, strain, twist and then the class key, which breaks exact ties only."""
+
+    order = np.lexsort((twist, strain, atoms))
+    tied = np.zeros(len(order), dtype=bool)
+    tied[1:] = (
+        (np.diff(atoms[order]) == 0)
+        & (np.diff(strain[order]) == 0)
+        & (np.diff(twist[order]) == 0)
+    )
+    if np.any(tied):
+        rows = np.flatnonzero(tied | np.append(tied[1:], False))
+        block = np.cumsum(~tied)[rows]
+        members = order[rows]
+        order[rows] = members[np.lexsort((*keys[members].T[::-1], block))]
+    return order
 
 
 def _finalize(
@@ -646,25 +712,10 @@ def _finalize(
     atom_counts = top_atom_counts + bottom_atom_counts
 
     # 5. Deterministic ranking: smallest cell first, then least strain.
-    strain_cost = (
-        np.max(np.abs(principal_strains), axis=1)
-        if len(principal_strains)
-        else np.zeros(0)
-    )
-    pareto = np.zeros(len(top_matrices), dtype=bool)
-    pareto[_pareto_front(atom_counts.astype(float), strain_cost)] = True
+    strain_cost = ranking_strain(principal_strains)
     keys = _canonical_pair_keys(top_matrices, bottom_matrices)
     if len(top_matrices):
-        # Column 2 of a class key is the lower-left entry of an upper triangular
-        # Hermite form and is identically zero, so it can never break a tie.
-        ordering_keys = [
-            keys[:, column]
-            for column in range(keys.shape[1] - 1, -1, -1)
-            if column != 2
-        ]
-        order = np.lexsort(
-            tuple(ordering_keys + [np.abs(twist), strain_cost, atom_counts])
-        )
+        order = _ranking(atom_counts, strain_cost, np.round(np.abs(twist), 10), keys)
     else:
         order = np.zeros(0, dtype=np.int64)
     top_matrices, bottom_matrices = top_matrices[order], bottom_matrices[order]
@@ -676,7 +727,9 @@ def _finalize(
     # ``sharing`` is one constant repeated, and the total is one add: neither is
     # worth a random gather over millions of rows.
     atom_counts = top_atom_counts + bottom_atom_counts
-    certified, pareto, keys = certified[order], pareto[order], keys[order]
+    certified, keys = certified[order], keys[order]
+    pareto = np.zeros(len(order), dtype=bool)
+    pareto[_pareto_front(atom_counts.astype(float), strain_cost[order])] = True
 
     # 6. Reduce and orient the shared moire cell.
     top_affine, bottom_affine, shared = _affine_geometry(

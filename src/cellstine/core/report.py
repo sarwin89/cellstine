@@ -131,9 +131,18 @@ def _is_scalar(value: Any) -> bool:
     return not isinstance(value, (Mapping, list, tuple, set))
 
 
+#: Summary keys whose plain spelling would need explaining.
+_LABELS = {
+    "candidate_count": "candidates saved",
+    "pareto_candidate_count": "best size/strain trade-offs",
+}
+
+
 def format_label(key: str) -> str:
     """Turn a summary key into the label printed in front of its value."""
 
+    if str(key) in _LABELS:
+        return _LABELS[str(key)]
     return str(key).replace("_", " ").strip()
 
 
@@ -277,7 +286,7 @@ def format_result(result: Any, *, base_dir: Path | None = None) -> str:
             )
 
     for key, title in (
-        ("candidate_preview", "Candidate preview"),
+        ("candidate_preview", "Commensurate cells, smallest first"),
         ("site_preview", "Site preview"),
         ("defect_preview", "Defect preview"),
         ("supercell_preview", "Supercell preview"),

@@ -49,9 +49,26 @@ def _format_matrix(value: Any, *, precision: int | None = None) -> str:
     ) + "]"
 
 
-def _largest_magnitude(values: Any) -> float:
-    entries = [abs(float(value)) for value in list(values or [0.0])]
-    return max(entries) if entries else 0.0
+def _signed_extreme(values: Any) -> float:
+    """The principal strain of largest magnitude, with its sign."""
+
+    return max((float(value) for value in list(values or [0.0])), key=abs, default=0.0)
+
+
+def _clean(value: Any) -> float:
+    """Round away numerical dust so that a zero never prints as ``-0.000``."""
+
+    return round(float(value), 6) + 0.0
+
+
+#: How to read the bilayer table, printed under it.
+_BILAYER_LEGEND = (
+    "  *         : no other cell found is both smaller and less strained.",
+    "  twist     : top layer relative to the bottom one, counter-clockwise positive.",
+    "  mismatch  : the two principal strains between the layers (top minus bottom).",
+    "  top/bottom: largest principal strain put into each layer; + tensile, - compressive.",
+    "  supercell : rows are the moire vectors in units of each layer's own a, b.",
+)
 
 
 def _format_gram_candidates(
@@ -73,43 +90,42 @@ def _format_gram_candidates(
         lines.append(str(title))
     lines.extend(
         [
-            " idx  angle (deg)   moire a x b (Ang)   gamma  top/bottom/total atoms  "
-            "relative principal strain (%)  top (%)  bottom (%)  Pareto  certification",
-            "-" * 152,
+            " idx  twist (deg)    a (Ang)    b (Ang)  gamma (deg)    atoms: top + bottom = total"
+            "    mismatch e1, e2 (%)   top (%)  bottom (%)",
+            "-" * 132,
         ]
     )
+    any_borderline = False
     for candidate in shown:
         strains = list(_get(candidate, "strain", default=(0.0, 0.0)))
-        certification = (
-            "borderline"
-            if bool(_get(candidate, "loewner_borderline", default=False))
-            else "certified"
-            if bool(_get(candidate, "loewner_certified", default=False))
-            else "uncertified"
+        borderline = bool(_get(candidate, "loewner_borderline", default=False))
+        any_borderline = any_borderline or borderline
+        lines.append(
+            f"{int(_get(candidate, 'index')):4d}"
+            f"{'*' if bool(_get(candidate, 'pareto_optimal')) else ' '} "
+            f"{_clean(_get(candidate, 'angle_deg')):11.4f}  "
+            f"{float(_get(candidate, 'moire_a', default=0.0)):9.3f}  "
+            f"{float(_get(candidate, 'moire_b', default=0.0)):9.3f}  "
+            f"{float(_get(candidate, 'moire_gamma_deg', default=0.0)):11.2f}    "
+            f"{int(_get(candidate, 'top_atom_count')):10d} + "
+            f"{int(_get(candidate, 'bottom_atom_count')):6d} = "
+            f"{int(_get(candidate, 'atom_count')):5d}    "
+            f"{_clean(100.0 * float(strains[0])):+8.3f}, {_clean(100.0 * float(strains[1])):+8.3f}  "
+            f"{_clean(100.0 * _signed_extreme(_get(candidate, 'top_layer_strain'))):+8.3f}  "
+            f"{_clean(100.0 * _signed_extreme(_get(candidate, 'bottom_layer_strain'))):+10.3f}"
+            f"{'  (at the strain limit)' if borderline else ''}"
         )
         lines.append(
-            f"{int(_get(candidate, 'index')):4d}  "
-            f"{float(_get(candidate, 'angle_deg')):11.4f}  "
-            f"{float(_get(candidate, 'moire_a', default=0.0)):8.3f} x "
-            f"{float(_get(candidate, 'moire_b', default=0.0)):7.3f}  "
-            f"{float(_get(candidate, 'moire_gamma_deg', default=0.0)):6.2f}  "
-            f"{int(_get(candidate, 'top_atom_count')):5d}/"
-            f"{int(_get(candidate, 'bottom_atom_count')):6d}/"
-            f"{int(_get(candidate, 'atom_count')):5d}  "
-            f"({100.0 * float(strains[0]):+9.4f}, {100.0 * float(strains[1]):+9.4f})  "
-            f"{100.0 * _largest_magnitude(_get(candidate, 'top_layer_strain')):7.4f}  "
-            f"{100.0 * _largest_magnitude(_get(candidate, 'bottom_layer_strain')):10.4f}  "
-            f"{'yes' if bool(_get(candidate, 'pareto_optimal')) else 'no':>6s}  "
-            f"{certification}"
-        )
-        lines.append(
-            "      "
-            f"top matrix={_format_matrix(_get(candidate, 'top_matrix'))}; "
-            f"bottom matrix={_format_matrix(_get(candidate, 'bottom_matrix'))}; "
-            f"shared lattice={_format_matrix(_get(candidate, 'shared_lattice'), precision=6)}"
+            f"        supercell: top {_format_matrix(_get(candidate, 'top_matrix'))}"
+            f"  bottom {_format_matrix(_get(candidate, 'bottom_matrix'))}"
         )
     if len(rows) > len(shown):
         lines.append(f"... {len(rows) - len(shown)} more candidate(s) not shown.")
+    lines.extend(_BILAYER_LEGEND)
+    if any_borderline:
+        lines.append(
+            "  at the strain limit: accepted, but within rounding of the strain you allowed."
+        )
     return "\n".join(lines)
 
 

@@ -49,8 +49,9 @@ jobs:
           path: coverage.xml
           if-no-files-found: error
 
-      - name: Check source-function review inventory
-        run: python tools/review_inventory.py --check
+      - name: Run documented commands and check links
+        if: matrix.python-version == '3.12'
+        run: python tools/check_docs.py
 
   minimum_numpy:
     name: Core helpers on NumPy 1.26

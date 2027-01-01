@@ -30,17 +30,17 @@ def add_interface_group(groups: argparse._SubParsersAction[argparse.ArgumentPars
             "between the two slabs."
         ),
     )
-    int_build.add_argument("bottom_input", nargs="?", default=None)
-    int_build.add_argument("top_input", nargs="?", default=None)
+    int_build.add_argument("bottom_input", nargs="?", default=None, help="POSCAR of the bottom material, slab or bulk; its in-plane lattice is kept")
+    int_build.add_argument("top_input", nargs="?", default=None, help="POSCAR of the top material, slab or bulk; it is strained to the bottom one")
     int_build.add_argument("--bottom-kind", choices=["auto", "bulk", "surface", "slab"], default="auto", help="auto reads a cell with no vacuum as bulk and cuts a slab from it")
     int_build.add_argument("--top-kind", choices=["auto", "bulk", "surface", "slab"], default="auto", help="auto reads a cell with no vacuum as bulk and cuts a slab from it")
-    int_build.add_argument("--bottom-miller", default="1,1,1")
-    int_build.add_argument("--top-miller", default="1,1,1")
-    int_build.add_argument("--bottom-layers", type=int, default=4)
-    int_build.add_argument("--top-layers", type=int, default=4)
-    int_build.add_argument("--bottom-vacuum", type=float, default=15.0)
-    int_build.add_argument("--top-vacuum", type=float, default=15.0)
-    int_build.add_argument("--gap", type=float, default=3.0)
+    int_build.add_argument("--bottom-miller", default="1,1,1", help="Miller indices (h k l) of the bottom surface when it is cut from a bulk crystal; write 111 or 1,1,1, and put x after an index for a bar, so 11x1 is (1 -1 1)")
+    int_build.add_argument("--top-miller", default="1,1,1", help="Miller indices (h k l) of the top surface when it is cut from a bulk crystal; write 111 or 1,1,1, and put x after an index for a bar, so 11x1 is (1 -1 1)")
+    int_build.add_argument("--bottom-layers", type=int, default=4, help="atomic layers in the bottom slab when it is cut from bulk")
+    int_build.add_argument("--top-layers", type=int, default=4, help="atomic layers in the top slab when it is cut from bulk")
+    int_build.add_argument("--bottom-vacuum", type=float, default=15.0, help="vacuum used while cutting the bottom slab, in angstrom")
+    int_build.add_argument("--top-vacuum", type=float, default=15.0, help="vacuum used while cutting the top slab, in angstrom")
+    int_build.add_argument("--gap", type=float, default=3.0, help="distance along the normal between the facing atomic planes of the two slabs, in angstrom")
     int_build.add_argument("--vacuum", type=float, default=None, help="vacuum thickness of the finished interface cell in angstrom")
     int_build.add_argument("--output-path", default=None, help="where to write the interface POSCAR")
     int_build.add_argument("--match", dest="match_json", default=None, help="matches.json from `interface match`; builds the commensurate supercell")
@@ -92,16 +92,16 @@ def add_interface_group(groups: argparse._SubParsersAction[argparse.ArgumentPars
             "interchangeable. Use --include-equivalent to see the removed ones as well."
         ),
     )
-    int_registries.add_argument("bottom_input")
-    int_registries.add_argument("top_input")
+    int_registries.add_argument("bottom_input", help="POSCAR of the bottom material, slab or bulk; its in-plane lattice is kept")
+    int_registries.add_argument("top_input", help="POSCAR of the top material, slab or bulk; it is strained to the bottom one")
     int_registries.add_argument("--bottom-kind", choices=["auto", "bulk", "surface", "slab"], default="auto", help="auto reads a cell with no vacuum as bulk and cuts a slab from it")
     int_registries.add_argument("--top-kind", choices=["auto", "bulk", "surface", "slab"], default="auto", help="auto reads a cell with no vacuum as bulk and cuts a slab from it")
-    int_registries.add_argument("--bottom-miller", default="1,1,1")
-    int_registries.add_argument("--top-miller", default="1,1,1")
-    int_registries.add_argument("--bottom-layers", type=int, default=4)
-    int_registries.add_argument("--top-layers", type=int, default=4)
-    int_registries.add_argument("--bottom-vacuum", type=float, default=15.0)
-    int_registries.add_argument("--top-vacuum", type=float, default=15.0)
+    int_registries.add_argument("--bottom-miller", default="1,1,1", help="Miller indices (h k l) of the bottom surface when it is cut from a bulk crystal; write 111 or 1,1,1, and put x after an index for a bar, so 11x1 is (1 -1 1)")
+    int_registries.add_argument("--top-miller", default="1,1,1", help="Miller indices (h k l) of the top surface when it is cut from a bulk crystal; write 111 or 1,1,1, and put x after an index for a bar, so 11x1 is (1 -1 1)")
+    int_registries.add_argument("--bottom-layers", type=int, default=4, help="atomic layers in the bottom slab when it is cut from bulk")
+    int_registries.add_argument("--top-layers", type=int, default=4, help="atomic layers in the top slab when it is cut from bulk")
+    int_registries.add_argument("--bottom-vacuum", type=float, default=15.0, help="vacuum used while cutting the bottom slab, in angstrom")
+    int_registries.add_argument("--top-vacuum", type=float, default=15.0, help="vacuum used while cutting the top slab, in angstrom")
     int_registries.add_argument(
         "--include-equivalent",
         action="store_true",
@@ -113,13 +113,13 @@ def add_interface_group(groups: argparse._SubParsersAction[argparse.ArgumentPars
     int_registries.add_argument("--output-path", default=None, help="where to write registries.json")
 
     int_match = interface_sub.add_parser("match", formatter_class=HelpFormatter, help="scan bulk surfaces for interface matches")
-    int_match.add_argument("bottom_bulk")
-    int_match.add_argument("top_bulk")
+    int_match.add_argument("bottom_bulk", help="POSCAR of the bottom bulk crystal")
+    int_match.add_argument("top_bulk", help="POSCAR of the top bulk crystal")
     int_match.add_argument("--bottom-millers", nargs="*", default=None, help="list of Miller indices such as 1,0,0 1,1,1")
     int_match.add_argument("--top-millers", nargs="*", default=None, help="list of Miller indices such as 1,0,0 1,1,1")
     int_match.add_argument("--bottom-layers-list", nargs="*", type=int, default=None, help="candidate bottom slab layer counts")
     int_match.add_argument("--top-layers-list", nargs="*", type=int, default=None, help="candidate top slab layer counts")
-    int_match.add_argument("--vacuum", type=float, default=15.0)
+    int_match.add_argument("--vacuum", type=float, default=15.0, help="vacuum thickness of the matched interface cell, in angstrom")
     int_match.add_argument(
         "--max-strain",
         type=parse_nonnegative_float,

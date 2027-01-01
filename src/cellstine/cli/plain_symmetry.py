@@ -29,8 +29,8 @@ def add_symmetry_group(groups: argparse._SubParsersAction[argparse.ArgumentParse
         formatter_class=HelpFormatter,
         help="analyse space group, operations, Wyckoff labels, and equivalent atoms",
     )
-    sym_analyse.add_argument("structure")
-    sym_analyse.add_argument("--backend", choices=["auto", "native", "spglib"], default="auto")
+    sym_analyse.add_argument("structure", help="POSCAR of the structure")
+    sym_analyse.add_argument("--backend", choices=["auto", "native", "spglib"], default="auto", help="symmetry finder: spglib gives the space group and Wyckoff letters, native needs no extra package; auto uses spglib for bulk crystals when it is installed and native for slabs")
     sym_analyse.add_argument("--symprec", type=float, default=0.01, help="Cartesian distance tolerance for symmetry finding")
     sym_analyse.add_argument("--angle-tolerance", type=float, default=5.0, help="angle tolerance in degrees for symmetry finding")
 
@@ -39,9 +39,9 @@ def add_symmetry_group(groups: argparse._SubParsersAction[argparse.ArgumentParse
         formatter_class=HelpFormatter,
         help="write a primitive, conventional, or refined cell",
     )
-    sym_reduce.add_argument("structure")
-    sym_reduce.add_argument("--cell", choices=["primitive", "conventional", "refined"], default="primitive")
-    sym_reduce.add_argument("--backend", choices=["auto", "native", "spglib"], default="auto")
+    sym_reduce.add_argument("structure", help="POSCAR of the structure")
+    sym_reduce.add_argument("--cell", choices=["primitive", "conventional", "refined"], default="primitive", help="primitive: smallest repeating cell; conventional: standard crystallographic cell; refined: symmetrised atomic positions")
+    sym_reduce.add_argument("--backend", choices=["auto", "native", "spglib"], default="auto", help="symmetry finder: spglib gives the space group and Wyckoff letters, native needs no extra package; auto uses spglib for bulk crystals when it is installed and native for slabs")
     sym_reduce.add_argument("--symprec", type=float, default=0.01, help="Cartesian distance tolerance for symmetry finding")
     sym_reduce.add_argument("--angle-tolerance", type=float, default=5.0, help="angle tolerance in degrees for symmetry finding")
     sym_reduce.add_argument("--output", default=None, help="optional output POSCAR path")
@@ -51,16 +51,16 @@ def add_symmetry_group(groups: argparse._SubParsersAction[argparse.ArgumentParse
         formatter_class=HelpFormatter,
         help="write a Niggli- or Delaunay-reduced lattice representation",
     )
-    sym_lattice_reduce.add_argument("structure")
-    sym_lattice_reduce.add_argument("--reduction", choices=["niggli", "delaunay"], default="niggli")
-    sym_lattice_reduce.add_argument("--backend", choices=["auto", "native", "spglib"], default="auto")
+    sym_lattice_reduce.add_argument("structure", help="POSCAR of the structure")
+    sym_lattice_reduce.add_argument("--reduction", choices=["niggli", "delaunay"], default="niggli", help="Niggli or Delaunay reduction of the lattice vectors")
+    sym_lattice_reduce.add_argument("--backend", choices=["auto", "native", "spglib"], default="auto", help="symmetry finder: spglib gives the space group and Wyckoff letters, native needs no extra package; auto uses spglib for bulk crystals when it is installed and native for slabs")
     sym_lattice_reduce.add_argument("--symprec", type=float, default=1e-5, help="lattice reduction tolerance")
     sym_lattice_reduce.add_argument("--output", default=None, help="optional output POSCAR path")
 
     sym_kpoints = symmetry_sub.add_parser(
         "kpoints",
         formatter_class=HelpFormatter,
-        help="write a symmetry-reduced Brillouin-zone sampling mesh",
+        help="write a KPOINTS mesh, reduced to the irreducible Brillouin zone",
         description=(
             "Write a KPOINTS file for a structure. The mesh follows either a largest allowed "
             "reciprocal-space step (--spacing, the quantity VASP calls KSPACING, in 1/angstrom "
@@ -69,7 +69,7 @@ def add_symmetry_group(groups: argparse._SubParsersAction[argparse.ArgumentParse
             "exact orbit sizes and add up to the size of the unreduced mesh."
         ),
     )
-    sym_kpoints.add_argument("structure")
+    sym_kpoints.add_argument("structure", help="POSCAR of the structure")
     sym_kpoints.add_argument(
         "--spacing",
         type=parse_positive_float,
@@ -109,7 +109,7 @@ def add_symmetry_group(groups: argparse._SubParsersAction[argparse.ArgumentParse
     sym_kpath = symmetry_sub.add_parser(
         "kpath",
         formatter_class=HelpFormatter,
-        help="write a band-structure path through the Brillouin zone",
+        help="write a KPOINTS band path through the high-symmetry points",
         description=(
             "Write the line-mode KPOINTS file of a band structure. The high-symmetry points are "
             "derived from the symmetry of the cell -- they are the points and the ends of the "
@@ -119,12 +119,12 @@ def add_symmetry_group(groups: argparse._SubParsersAction[argparse.ArgumentParse
             "chooses it explicitly, as 'GAMMA-X-W|K-L'."
         ),
     )
-    sym_kpath.add_argument("structure")
+    sym_kpath.add_argument("structure", help="POSCAR of the structure")
     sym_kpath.add_argument(
         "--spacing",
         type=parse_positive_float,
         default=None,
-        help="largest allowed step along the path, in 1/angstrom (default 0.03)",
+        help="largest step between k-points along the path, in 1/angstrom with 2*pi included (default 0.03)",
     )
     sym_kpath.add_argument(
         "--divisions",
@@ -135,12 +135,17 @@ def add_symmetry_group(groups: argparse._SubParsersAction[argparse.ArgumentParse
     sym_kpath.add_argument(
         "--path",
         default=None,
-        help="explicit walk, such as 'GAMMA-X-W|K-L'; '|' breaks the line",
+        help="your own path, such as 'GAMMA-M-K-GAMMA' or 'GAMMA-X-W|K-L'; '|' starts a new line",
     )
     sym_kpath.add_argument(
         "--derived-path",
         action="store_true",
         help="always derive the walk from the symmetry lines, never use the conventional one",
+    )
+    sym_kpath.add_argument(
+        "--surface",
+        action="store_true",
+        help="for a monolayer or slab with vacuum along c: keep only the in-plane path, e.g. GAMMA-M-K-GAMMA",
     )
     sym_kpath.add_argument("--no-symmetry", action="store_true", help="use the point group of the lattice, ignoring the atoms")
     sym_kpath.add_argument("--no-time-reversal", action="store_true", help="do not identify k with -k")

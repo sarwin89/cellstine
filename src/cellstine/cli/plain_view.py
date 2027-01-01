@@ -20,7 +20,7 @@ def add_view_group(groups: argparse._SubParsersAction[argparse.ArgumentParser]) 
             "the plan view is the picture an observer looking along that direction would see."
         ),
     )
-    view.add_argument("structure_path")
+    view.add_argument("structure_path", help="POSCAR to draw")
     view.add_argument("--output", default=None, help="output PNG path by default, or HTML path with --plotly")
     view.add_argument("--plotly", action="store_true", help="write the optional interactive 3D HTML viewer instead of the default Matplotlib PNG")
     view.add_argument("--show", action="store_true", help="also open the Matplotlib window after saving when a GUI backend is available")

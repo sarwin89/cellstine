@@ -57,7 +57,10 @@ aristotle-lean-reference/
 # Local notebooks and exports
 *.ipynb
 *.pdf
+!docs/CELLSTINE-guide.pdf
+!docs/guide/figures/*.pdf
 *.png
+!docs/images/*.png
 *.gif
 
 # Documentation assets

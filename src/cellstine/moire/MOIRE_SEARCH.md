@@ -32,14 +32,15 @@ legacy positional columns.
 
 ## Where the stages live
 
-The engine is one pipeline split over five modules of `moire/search/`, in
+The engine is one pipeline split over six modules of `moire/search/`, in
 dependency order:
 
 | module | contents |
 | --- | --- |
 | `gram_config.py` | `SearchConfig`, `SearchResult`, input validation, shared tolerances |
-| `gram_lattice.py` | gauge reduction, vector shells, point groups, Hermite normal forms, the folded basis tables |
-| `gram_pairs.py` | the Löwner acceptance test, the bucketed join, principal stretches, twist angles, canonical pair keys |
+| `gram_lattice.py` | gauge reduction, vector shells, point groups, Hermite normal forms |
+| `gram_matches.py` | matched lattice vectors and the supercell pairs they form |
+| `gram_pairs.py` | the Löwner acceptance test, principal stretches, twist angles, canonical pair keys |
 | `gram_report.py` | matrix powers, the affine maps, the coincidence index, angle folding, the assembled result |
 | `gram.py` | the general and symmetric search drivers, and the public `search` entry point |
 
@@ -83,14 +84,47 @@ sharing fraction is reported as one half, since there is nothing to share.
 
 ## Search outline
 
-1. Enumerate reduced positive-definite Gram forms whose basis lengths satisfy
-   `--length` and the optional cell-shape and atom-count bounds.
-2. Join top and bottom forms using the Löwner inequalities implied by the sum of
-   `--top-strain` and `--bottom-strain`.
+1. List the lattice vectors of each layer up to `--length`, and match every top vector
+   `v` with every bottom vector `w` of the same length within the strain budget. Each
+   match has an angle, the one that turns `v` onto `w`.
+2. Combine matches with nearly equal angles into supercells (next section), and accept a
+   pair by the Löwner inequalities implied by the sum of `--top-strain` and
+   `--bottom-strain`, and by the optional cell-shape and atom-count bounds.
 3. Recover candidate matrices, principal stretches, relative logarithmic
    strains, optimal sharing, twist angle, and a common lattice.
 4. Fold proper point-group equivalents when enabled, rank independent canonical
    candidate classes, and mark the Pareto frontier.
+
+### Combining matched vectors
+
+Both sides of a bilayer cell are matches, so the search works with lattice vectors, whose
+number grows as `L^2`, instead of supercells, whose number grows as `L^4`.
+
+- **Matches of one cell have nearly equal angles.** A deformation with stretch ratio `k`
+  turns a vector by at most `asin((k - 1)/(k + 1))`, so the two matches of a cell differ by
+  at most twice that. Without strain they are equal. Sorting the matches by angle and
+  cutting at wider gaps therefore separates no cell. The groups come from the lattices;
+  there is no grid of trial angles.
+- **Most groups hold one cell.** If all matches of a group are integer combinations of its
+  two shortest independent ones, every cell of the group is a supercell of that one, and
+  it is the only primitive cell. The test uses integers. For a rigid bilayer it settles
+  nearly every group.
+- **The rest are paired directly.** Strain blurs neighbouring angles together. In those
+  groups each match is combined with the matches whose direction and angle allow a
+  reduced cell.
+
+The Löwner test decides in every case, so combining matches only changes how the pairs are
+proposed. The bound on the angle, the cut of the circle of angles and the one-cell argument
+are proved in Lean (`proofs/RequestProject/MatchSearch.lean` and the files it imports; the
+table below lists the theorems). The proofs use exact numbers; the program widens the bounds
+slightly to allow for rounding. The tests compare the search with brute force, with direct pairing of all matches, and with `--symmetric`.
+
+### A limited list
+
+With `--max-candidates N` the search does not list every cell. It returns the smallest cells
+and, for every size, the cells with the least strain: the same shortlist, in the same order,
+that the full list would give. The run then reports that larger cells exist that were not
+counted.
 
 ## Asking for a particular twist
 
@@ -103,10 +137,9 @@ cellstine moire search LAYER.vasp LAYER.vasp --length 40 --rigid --twist 9:14
 ```
 
 The window is read on the *folded* angle, the one the candidate table shows, and
-is applied after folding and before ranking. It therefore returns exactly the
-candidates the unrestricted search would have reported inside the window --
-the same integer matrices and the same angles -- rather than steering the
-enumeration. Either bound may be given alone. Both are recorded in
+discards matches outside the window before they are combined, which makes a narrow
+window fast. It returns exactly the candidates the unrestricted search would have
+reported inside the window -- the same integer matrices and the same angles. Either bound may be given alone. Both are recorded in
 `results.npz` as `search.min_twist_angle_deg` and `search.max_twist_angle_deg`,
 which are `null` when no window was asked for.
 
@@ -124,7 +157,7 @@ turn, `x^2 - xy + y^2` for a sixth turn), which is the squared length the tables
 are already sorted on; and two such cells, one per layer, are always related by a
 rotation and one overall scale, so the join needs only a band on squared lengths
 and every strain it reports is isotropic. All three statements are proved in
-`aristotle-lean-reference/RequestProject/SymmetricSupercell.lean`, and
+`proofs/RequestProject/SymmetricSupercell.lean`, and
 `tests/test_moire_symmetric_branch.py` checks them against the running engine and
 against the general search, which must report exactly the same bilayers whenever
 both engines apply.
@@ -191,15 +224,23 @@ being swamped; `tests/test_moire_stretch_conditioning.py` pins both.
 
 ## Mathematical provenance
 
-The statements the engine relies on are proved in Lean 4 with Mathlib in the
-untracked local reference folder
-`aristotle-lean-reference/RequestProject`; `aristotle-lean-reference/RequestProject/Main.lean`
+The statements the engine relies on are proved in Lean 4 with Mathlib in
+`proofs/RequestProject`; `proofs/RequestProject/Main.lean`
 lists them against the search step or reported quantity each one justifies.
 
 | Reported quantity / search step | Formal statement |
 | --- | --- |
 | commensurate pair = equal Gram forms | `Cellstine.gram_eq_iff_exists_orthogonal` |
 | the Loewner join bounds the relative deformation | `Cellstine.loewner_sandwich_iff_deformation_sandwich` |
+| every edge of an accepted cell is a match of two lattice vectors | `Cellstine.edge_is_match` |
+| its match angles lie within half the spread of the twist | `Cellstine.norm_matchAngle_sub_twist_le` |
+| so both edges fall in one group of the sorted, cut circle of angles | `Cellstine.norm_matchAngle_cell_le`, `Cellstine.exists_listed_near`, `Cellstine.gap_le_of_sub_le` |
+| the integer test for a group with one primitive cell is exact, and that cell is the only one | `Cellstine.test_iff_exists_combination`, `Cellstine.settled_group_complete` |
+| an edge with a common divisor in both layers belongs to no primitive cell | `Cellstine.isUnit_of_dvd_column`, `Cellstine.isPrimitivePair_of_minors` |
+| the second edge of a reduced cell is 60° to 120° from the first | `Cellstine.arg_mem_of_reduced` |
+| matches discarded as symmetry images or outside the twist window belong to no reported cell | `Cellstine.Fold.norm_le_magnitude_add`, `Cellstine.Fold.magnitude_mem_window`, `Cellstine.accepted_rotate_iff` |
+| an atom limit bounds the top cell and its edges | `Cellstine.lower_mul_det_le`, `Cellstine.top_cells_le`, `Cellstine.long_edge_sq_le` |
+| a limited list has the smallest cells and the whole size-strain front | `Cellstine.Pareto.lt_of_few_before`, `Cellstine.Pareto.isRecord_iff_of_cap` |
 | principal stretches obey the budget | `Cellstine.abs_le_exp_of_deformation_bound` |
 | a budget `e` is the stretch window `[exp(-e), exp(e)]` | `Cellstine.abs_log_le_iff_mem_exp_interval` |
 | the stretches are the roots of the Gram pencil | `Cellstine.det_pencil_sub_smul` |

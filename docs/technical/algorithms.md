@@ -73,9 +73,9 @@ Pipeline:
 
 1. Normalize the supplied in-plane bases into a validated `SearchConfig`.
 2. Reduce lattice gauges with Lagrange-Gauss style basis reduction.
-3. Enumerate metric vectors and shell-bounded reduced bases.
+3. Match top and bottom lattice vectors of equal length within the strain budget.
 4. Fold by proper layer symmetries; mirrors are not merged by default.
-5. Join top and bottom candidate tables with the Gram-band/Löwner acceptance
+5. Combine matches with nearly equal angles and accept pairs with the Löwner
    condition implied by the strain budgets.
 6. Compute principal stretches, twist angle, polar rotation, affine layer maps,
    and optimal strain sharing.
@@ -88,8 +88,9 @@ Key functions and objects:
 | --- | --- |
 | `SearchConfig`, `SearchResult` | Validated physical search contract. |
 | `_reduce_basis`, `_gram_triples`, `_point_group`, `_proper_subgroup` | Gauge reduction, metric triples, and symmetry preparation. |
-| `_vector_table`, `_fold_sublattices`, `_fold_bases` | Build reduced candidate tables with symmetry folding. |
-| `_loewner_mask`, `_join_candidates` | Vectorized exact candidate acceptance in Gram space. |
+| `matched_pairs`, `match_angle_spread` | Propose supercell pairs from matched lattice vectors. |
+| `_loewner_mask` | Vectorized candidate acceptance in Gram space. |
+| `search_smallest` | The shortlist of a limited search, without listing every cell. |
 | `_stretches_from_gram`, `_twist_angles` | Recover physical stretch and twist from accepted Gram pairs. |
 | `_canonical_pair_keys`, `_pair_orbit_keys` | Deterministic de-duplication under allowed symmetries. |
 | `_pareto_front` | Deterministic non-dominated candidate selection. |

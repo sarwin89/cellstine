@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 
 # Only the dependency-free constants module is imported here: building the
 # parser must not drag in NumPy or a workflow package, so ``--help``, a
@@ -99,4 +100,16 @@ def run(argv: list[str] | None = None) -> int:
         return dispatch_namespace(arguments)
     except ValueError as exc:
         parser.error(str(exc))
+    except OSError as exc:
+        # A mistyped path is the user's most common slip; name it in one line.
+        reason = "no such file" if isinstance(exc, FileNotFoundError) else (exc.strerror or "file problem")
+        print(f"cellstine: error: {reason}: {exc.filename or exc}", file=sys.stderr)
+        return 2
+    except RuntimeError as exc:
+        # Only a missing optional package is a message for the user; any other
+        # RuntimeError is a fault in the code and keeps its traceback.
+        if not isinstance(exc.__cause__, ImportError):
+            raise
+        print(f"cellstine: error: {exc}", file=sys.stderr)
+        return 2
     return 0

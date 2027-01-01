@@ -1,12 +1,10 @@
-"""Guards on the external machine-checked reference project.
+"""Guards on the Lean proofs in ``proofs/``.
 
 Every numerical convention the Python code relies on is backed by a proof in
-``aristotle-lean-reference/RequestProject/``.  These tests do not re-run Lean --
-that is what ``lake build`` is for -- and the Lean sources are intentionally
-untracked.  When the local reference checkout is present, these tests pin the
-two things that silently rot: a proof left unfinished, and a file that stops
-being built because nothing imports it.  CI does not require the external Lean
-folder.
+``proofs/RequestProject/``.  These tests do not run Lean: the "Lean proofs"
+workflow does that with ``lake build``.  They pin the two things that silently
+rot: a proof left unfinished, and a file that stops being built because nothing
+imports it.
 """
 
 from __future__ import annotations
@@ -17,7 +15,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-LEAN_ROOT = ROOT / "aristotle-lean-reference" / "RequestProject"
+LEAN_ROOT = ROOT / "proofs" / "RequestProject"
 MAIN = LEAN_ROOT / "Main.lean"
 
 #: ``sorry`` and ``admit`` leave a proof unfinished; ``axiom`` asserts a
@@ -39,7 +37,7 @@ def strip_comments(text: str) -> str:
 
 def test_the_lean_sources_are_where_they_are_expected():
     if not LEAN_ROOT.exists():
-        pytest.skip("external Aristotle Lean reference folder is not present")
+        pytest.skip("the proofs folder is not present")
     assert LEAN_ROOT.is_dir()
     assert MAIN.is_file()
     assert len(lean_files()) > 1

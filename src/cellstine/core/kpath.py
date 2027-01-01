@@ -57,7 +57,7 @@ not by the names of its ends: dimension one is a symmetry line, two a mirror
 plane, three a plain chord of the zone.  Doing it by name would misread any
 segment whose end carries an alias.
 
-The formal statements behind this module are in ``aristotle-lean-reference/RequestProject/KPath.lean``,
+The formal statements behind this module are in ``proofs/RequestProject/KPath.lean``,
 and ``core/KPATH.md`` is the prose account.
 """
 
@@ -65,7 +65,7 @@ from __future__ import annotations
 
 import math
 import heapq
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Sequence
 
 import numpy as np
@@ -301,6 +301,44 @@ class BandPath:
                 offset = stop
                 travelled += span
         return points, distances, tuple(labels)
+
+    def in_plane(self) -> "BandPath":
+        """Return the part of the walk with no component along the third axis.
+
+        A slab or a single layer with vacuum along ``c`` has no dispersion along
+        ``b3``, so only the wavevectors whose third fractional coordinate is
+        zero describe distinct states: the hexagonal walk becomes
+        ``GAMMA-M-K-GAMMA``.  Runs are cut where they leave that plane.
+        """
+
+        flat = lambda point: abs(float(point[2])) < 1e-8  # noqa: E731
+        walk: list[tuple[str, ...]] = []
+        walk_points: list[np.ndarray] = []
+        segment_strata: list[int] = []
+        dimensions = iter(self.segment_strata)
+        for run, run_points in zip(self.walk, self.walk_points):
+            steps = [next(dimensions) for _ in range(len(run) - 1)]
+            start = 0
+            while start < len(run):
+                stop = start
+                while stop < len(run) and flat(run_points[stop]):
+                    stop += 1
+                if stop - start >= 2:
+                    walk.append(tuple(run[start:stop]))
+                    walk_points.append(np.asarray(run_points[start:stop], dtype=float))
+                    segment_strata.extend(steps[start : stop - 1])
+                start = max(stop, start + 1)
+        if not walk:
+            raise ValueError(
+                "no part of this band path lies in the plane of the layer; name one with --path"
+            )
+        return replace(
+            self,
+            points=tuple(point for point in self.points if flat(point.fractional)),
+            walk=tuple(walk),
+            walk_points=tuple(walk_points),
+            segment_strata=tuple(segment_strata),
+        )
 
     def path_string(self) -> str:
         """Return the path as ``GAMMA-X-W|K-L`` style text."""
@@ -553,6 +591,7 @@ def band_path(
     time_reversal: bool = True,
     path: str | Sequence[Sequence[str]] | None = None,
     use_standard: bool = True,
+    in_plane: bool = False,
 ) -> BandPath:
     """Return a band-structure path through the Brillouin zone of ``lattice``.
 
@@ -566,6 +605,10 @@ def band_path(
     used when there is one, and the walk derived from the symmetry lines when
     there is not; ``use_standard=False`` always derives it.  Which of the two
     was used is reported as :attr:`BandPath.path_source`.
+
+    ``in_plane=True`` is for a layer with vacuum along the third axis: the walk
+    visits only wavevectors with no component along ``b3``.  A named walk is cut
+    to that plane by :meth:`BandPath.in_plane`; a derived one is built in it.
     """
 
     basis = as_lattice(np.asarray(lattice, dtype=float), "lattice")
@@ -582,6 +625,8 @@ def band_path(
     node_points: list[np.ndarray] = []
     for point in points:
         for copy in copies[point.label]:
+            if in_plane and path is None and abs(float(copy[2])) >= 1e-8:
+                continue
             node_labels.append(point.label)
             node_points.append(np.asarray(copy, dtype=float))
     node_cartesian = np.asarray([item @ reciprocal for item in node_points], dtype=float)
@@ -603,7 +648,10 @@ def band_path(
                     )
     elif use_standard and cell.symbol in _STANDARD_PATHS:
         candidate = parse_path(_STANDARD_PATHS[cell.symbol])
-        if all(alias_of.get(label, label) in known for run in candidate for label in run):
+        if in_plane:
+            flat = set(node_labels)
+            candidate = _cut_runs(candidate, lambda label: alias_of.get(label, label) in flat)
+        if candidate and all(alias_of.get(label, label) in known for run in candidate for label in run):
             requested = candidate
             source = "standard"
 
@@ -660,7 +708,7 @@ def band_path(
         np.asarray([node_points[index] for index in run], dtype=float) for run in indices
     )
     segment_strata = strata.segment_strata(walk_points, operations)
-    return BandPath(
+    result = BandPath(
         lattice=basis,
         reciprocal=reciprocal,
         zone=zone,
@@ -672,6 +720,25 @@ def band_path(
         segment_strata=segment_strata,
         path_source=source,
     )
+    return result.in_plane() if in_plane else result
+
+
+def _cut_runs(runs, keep) -> tuple[tuple[str, ...], ...]:
+    """Split every run where ``keep`` fails, dropping pieces of a single point."""
+
+    pieces: list[tuple[str, ...]] = []
+    for run in runs:
+        piece: list[str] = []
+        for label in run:
+            if keep(label):
+                piece.append(label)
+                continue
+            if len(piece) >= 2:
+                pieces.append(tuple(piece))
+            piece = []
+        if len(piece) >= 2:
+            pieces.append(tuple(piece))
+    return tuple(pieces)
 
 
 def _name_copies(

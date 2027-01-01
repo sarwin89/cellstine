@@ -1,19 +1,17 @@
 """Lattice primitives of the Gram-form search.
 
 Gauge reduction of a basis, the vector shells of a metric, the point group of a
-Gram form, Hermite normal forms and the folded basis tables that the join stage
-consumes.
+Gram form and Hermite normal forms.
 """
 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 
 import numpy as np
 
 from ...core.reduction import gauss_reduction_multiplier
-from .gram_config import SearchConfig, _REL, _SHELL_RATIO, _TWO_PI
+from .gram_config import SearchConfig
 
 def _gram_of_basis(basis: np.ndarray) -> np.ndarray:
     return basis.T @ basis
@@ -244,120 +242,6 @@ def _vector_orbit_representatives(vectors: np.ndarray, group: np.ndarray) -> np.
     return np.all(best == vectors, axis=1)
 
 
-def _fold_sublattices(first: np.ndarray, second: np.ndarray, group: np.ndarray):
-    if len(first) == 0 or len(group) <= 1:
-        return np.arange(len(first))
-    # Folded in one image at a time: stacking all |G| key tables at once held
-    # gigabytes for a long search.  ``-G`` spans the same sublattice as ``G``,
-    # so its Hermite form is identical and is skipped.
-    best: np.ndarray | None = None
-    seen: set[bytes] = set()
-    for symmetry in np.asarray(group, dtype=np.int64):
-        if (-symmetry).tobytes() in seen:
-            continue
-        seen.add(symmetry.tobytes())
-        candidate = _hermite_normal_form(first @ symmetry.T, second @ symmetry.T)
-        best = candidate if best is None else _lexicographic_min_pair(best, candidate)
-    return _first_per_key(best)
-
-
-def _fold_bases(first: np.ndarray, second: np.ndarray, group: np.ndarray):
-    if len(first) == 0 or len(group) <= 1:
-        return np.arange(len(first))
-    best: np.ndarray | None = None
-    for symmetry in group:
-        candidate = np.concatenate([first @ symmetry.T, second @ symmetry.T], axis=1)
-        best = candidate if best is None else _lexicographic_min_pair(best, candidate)
-    return _first_per_key(best)
-
-
-@dataclass
-class _VectorTable:
-    vectors: np.ndarray
-    squared: np.ndarray
-    angles: np.ndarray
-    shell_indices: list[np.ndarray]
-    shell_keys: list[np.ndarray]
-    shell_low: np.ndarray
-    shell_high: np.ndarray
-
-    @property
-    def shell_count(self) -> int:
-        return len(self.shell_indices)
-
-
-def _vector_table(metric: np.ndarray, basis: np.ndarray, radius_squared: float) -> _VectorTable:
-    vectors, squared = _lattice_vectors(metric, radius_squared)
-    if len(vectors) == 0:
-        return _VectorTable(
-            vectors,
-            squared,
-            np.zeros(0),
-            [],
-            [],
-            np.zeros(0),
-            np.zeros(0),
-        )
-    cartesian = basis @ vectors.T.astype(float)
-    angles = np.mod(np.arctan2(cartesian[1], cartesian[0]), _TWO_PI)
-    low, high = float(squared[0]), float(squared[-1])
-    shell_count = max(1, int(np.ceil(np.log(high / low) / np.log(_SHELL_RATIO))))
-    edges = low * _SHELL_RATIO ** np.arange(shell_count + 1)
-    edges[0] = 0.0
-    edges[-1] = max(edges[-1], high) * (1.0 + 1e-12)
-    shell_id = np.clip(
-        np.searchsorted(edges, squared, side="right") - 1, 0, shell_count - 1
-    )
-    starts = np.searchsorted(shell_id, np.arange(shell_count + 1))
-    order = np.lexsort((angles, shell_id))
-    shell_indices: list[np.ndarray] = []
-    shell_keys: list[np.ndarray] = []
-    shell_low = np.zeros(shell_count)
-    shell_high = np.zeros(shell_count)
-    for shell in range(shell_count):
-        indices = order[starts[shell] : starts[shell + 1]]
-        shell_indices.append(indices)
-        shell_angles = angles[indices]
-        shell_keys.append(np.concatenate([shell_angles, shell_angles + _TWO_PI]))
-        if len(indices):
-            shell_low[shell] = float(squared[indices].min())
-            shell_high[shell] = float(squared[indices].max())
-        else:
-            shell_low[shell], shell_high[shell] = np.inf, -np.inf
-    return _VectorTable(
-        vectors, squared, angles, shell_indices, shell_keys, shell_low, shell_high
-    )
-
-
-@dataclass
-class _Table:
-    first: np.ndarray
-    second: np.ndarray
-    g11: np.ndarray
-    g12: np.ndarray
-    g22: np.ndarray
-    index: np.ndarray
-
-    def __len__(self) -> int:
-        return int(self.first.shape[0])
-
-    def take(self, selection) -> _Table:
-        return _Table(
-            self.first[selection],
-            self.second[selection],
-            self.g11[selection],
-            self.g12[selection],
-            self.g22[selection],
-            self.index[selection],
-        )
-
-
-def _empty_table() -> _Table:
-    integers = np.zeros((0, 2), dtype=np.int64)
-    floats = np.zeros(0)
-    return _Table(integers, integers, floats, floats, floats, np.zeros(0, dtype=np.int64))
-
-
 def _expand(low: np.ndarray, high: np.ndarray, query_indices: np.ndarray):
     counts = high - low
     total = int(counts.sum())
@@ -367,135 +251,3 @@ def _expand(low: np.ndarray, high: np.ndarray, query_indices: np.ndarray):
     starts = np.repeat(low, counts)
     base = np.repeat(np.cumsum(counts) - counts, counts)
     return np.repeat(query_indices, counts), starts + (np.arange(total) - base)
-
-
-def _basis_table(
-    table: _VectorTable,
-    metric: np.ndarray,
-    *,
-    partner: bool,
-    lower: float = 1.0,
-    upper: float = 1.0,
-    first_indices: np.ndarray | None = None,
-    area_squared_max: float | None = None,
-    keep_index=None,
-) -> _Table:
-    """Generate reduced/partner bases through shell-local angular arc lookup.
-
-    ``keep_index`` filters rows by their index (the basis determinant) as they
-    are generated, so a table bounded by an atom cap is never held whole.
-    """
-    g11m, g12m, g22m = float(metric[0, 0]), float(metric[0, 1]), float(metric[1, 1])
-    vectors, squared, angles = table.vectors, table.squared, table.angles
-    first = (
-        np.arange(len(vectors), dtype=np.int64)
-        if first_indices is None
-        else np.asarray(first_indices, dtype=np.int64)
-    )
-    if first.size == 0:
-        return _empty_table()
-    first_squared, first_angles = squared[first], angles[first]
-    ratio_low = lower / upper if partner else 1.0
-    outputs = []
-    for shell in range(table.shell_count):
-        indices = table.shell_indices[shell]
-        if indices.size == 0:
-            continue
-        shell_low, shell_high = table.shell_low[shell], table.shell_high[shell]
-        first_max = shell_high / ratio_low
-        if area_squared_max is not None and not partner:
-            first_max = min(first_max, 4.0 * area_squared_max / (3.0 * shell_low))
-        count = int(
-            np.searchsorted(first_squared, first_max * (1.0 + _REL), side="right")
-        )
-        if count == 0:
-            continue
-        p = first_squared[:count]
-        if partner:
-            half_width = (
-                (upper - lower) * (p + shell_high) + upper * p
-            ) / (2.0 * lower * np.sqrt(p * shell_low))
-        else:
-            half_width = 0.5 * np.sqrt(p / shell_low)
-        delta = np.arcsin(np.clip(half_width * (1.0 + _REL), 0.0, 1.0)) + 1e-12
-        centre = first_angles[:count] + 0.5 * np.pi
-        centre = np.where(centre - delta < 0.0, centre + _TWO_PI, centre)
-        key = table.shell_keys[shell]
-        low = np.searchsorted(key, centre - delta, side="left")
-        high = np.searchsorted(key, centre + delta, side="right")
-        top_index, position = _expand(low, high, np.arange(count))
-        if top_index.size == 0:
-            continue
-        second_index = indices[position % indices.size]
-        first_vectors, second_vectors = vectors[first[top_index]], vectors[second_index]
-        determinant = (
-            first_vectors[:, 0] * second_vectors[:, 1]
-            - first_vectors[:, 1] * second_vectors[:, 0]
-        )
-        keep = determinant > 0
-        if keep_index is not None:
-            keep &= keep_index(determinant)
-        if not np.any(keep):
-            continue
-        first_vectors, second_vectors = first_vectors[keep], second_vectors[keep]
-        determinant = determinant[keep]
-        top_index, second_index = top_index[keep], second_index[keep]
-        g11, g22 = first_squared[top_index], squared[second_index]
-        g12 = (
-            g11m * first_vectors[:, 0] * second_vectors[:, 0]
-            + g12m
-            * (
-                first_vectors[:, 0] * second_vectors[:, 1]
-                + first_vectors[:, 1] * second_vectors[:, 0]
-            )
-            + g22m * first_vectors[:, 1] * second_vectors[:, 1]
-        )
-        if partner:
-            selected = (lower * g11 <= upper * g22 * (1.0 + _REL)) & (
-                2.0 * lower * np.abs(g12)
-                <= ((upper - lower) * (g11 + g22) + upper * g11) * (1.0 + _REL)
-            )
-        else:
-            selected = (g11 <= g22 * (1.0 + _REL)) & (
-                2.0 * np.abs(g12) <= g11 * (1.0 + _REL)
-            )
-        if np.any(selected):
-            outputs.append(
-                (
-                    first_vectors[selected],
-                    second_vectors[selected],
-                    g11[selected],
-                    g12[selected],
-                    g22[selected],
-                    determinant[selected],
-                )
-            )
-    if not outputs:
-        return _empty_table()
-    return _Table(*[np.concatenate([output[column] for output in outputs]) for column in range(6)])
-
-
-class _BottomIndex:
-    """Partner rows bucketed by both diagonal Gram entries and sorted by off-diagonal."""
-
-    def __init__(self, bottom: _Table, lower: float, upper: float):
-        self.width = np.log(upper / lower)
-        bucket11 = np.floor(np.log(bottom.g11) / self.width).astype(np.int64)
-        bucket22 = np.floor(np.log(bottom.g22) / self.width).astype(np.int64)
-        self.min11 = int(bucket11.min()) - 1
-        self.min22 = int(bucket22.min()) - 1
-        self.count22 = int(bucket22.max()) - self.min22 + 2
-        composite = (bucket11 - self.min11) * self.count22 + (bucket22 - self.min22)
-        self.order = np.lexsort((bottom.g12, composite))
-        self.g11 = bottom.g11[self.order]
-        self.g12 = bottom.g12[self.order]
-        self.g22 = bottom.g22[self.order]
-        self.scale = 4.0 * (float(np.abs(bottom.g12).max()) + 1.0)
-        self.key = composite[self.order].astype(float) * self.scale + self.g12
-        self.max11 = int(bucket11.max())
-        self.max22 = int(bucket22.max())
-
-    def composite(self, bucket11, bucket22):
-        return ((bucket11 - self.min11) * self.count22 + (bucket22 - self.min22)).astype(
-            float
-        )

@@ -6,7 +6,7 @@ same structure.  This module writes an interface as a word of layer-to-layer
 steps in ``Z/3``, quotients that word by the operations which only relabel it,
 and reports one option per class.  The counting is proved in the external
 Lean reference
-``aristotle-lean-reference/RequestProject/StackingRegistry.lean`` and the module docstring of
+``proofs/RequestProject/StackingRegistry.lean`` and the module docstring of
 ``stacking.py`` explains the two gauges.
 """
 

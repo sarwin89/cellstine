@@ -1,6 +1,8 @@
-include cellstine.py ROADMAP.md USAGE_GUIDE.md
-include tools/review_inventory.py
+include cellstine.py AGENTS.md CHANGELOG.md CITATION.cff NOTICE USAGE_GUIDE.md
+include tools/*.py
 include tests/conftest.py
-recursive-include docs *.md *.json
+recursive-include docs *.md *.png *.pdf *.tex *.py
+prune docs/development
 recursive-include input/examples *.vasp
 recursive-include benchmarks *.py
+recursive-include proofs *.lean *.md *.toml *.json lean-toolchain
