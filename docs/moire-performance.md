@@ -4,13 +4,14 @@ The cost of a search grows with `--length`, with the total strain allowed, and w
 the number of atoms allowed. Bounds on size help directly: `--atoms` is applied
 while the cells are being generated.
 
-For small twist angles between two hexagonal or two square layers, use
-`--symmetric`. On the development machine (Windows, Python 3.14) the four graphene
-cells between 1.0° and 1.2°, up to 140 Å, took 29 s with the general search and
-0.2 s with `--symmetric`. Both list the same cells.
+A rigid search grows slowly with the length. On the development machine (Windows,
+Python 3.14) the five graphene cells between 1.0° and 1.2°, up to 140 Å, take about
+0.1 s. Strained searches find many more cells, and most of the time goes into
+describing and saving them. Use `--max-candidates` for a shortlist; the search then
+finds it without listing every cell.
 
 ```bash
-cellstine moire search input/examples/graph.vasp input/examples/graph.vasp --length 140 --rigid --symmetric --twist 1.0:1.2
+cellstine moire search input/examples/graph.vasp input/examples/graph.vasp --length 140 --rigid --twist 1.0:1.2
 ```
 
 These figures are for bilayers. The experimental `moire stack-search` and

@@ -65,12 +65,11 @@ Write the 21.79° cell (idx 2) as a POSCAR, using the run folder the search prin
 cellstine moire build runs/moire/<run-id>/manifest.json --indexes 2 --interlayer-distance 3.35 --vacuum 15
 ```
 
-For small angles add `--symmetric`, which keeps only cells with the rotational
-symmetry of the two layers. This lists the four cells between 1.0° and 1.2°,
+Small angles need longer cells. This lists the five cells between 1.0° and 1.2°,
 including the 11,164-atom cell at 1.08°, in under a second of search time:
 
 ```bash
-cellstine moire search input/examples/graph.vasp input/examples/graph.vasp --length 140 --rigid --symmetric --twist 1.0:1.2
+cellstine moire search input/examples/graph.vasp input/examples/graph.vasp --length 140 --rigid --twist 1.0:1.2
 ```
 
 Two different layers need some strain. Here each layer may be strained by up to 1%:
@@ -92,7 +91,7 @@ and shows the equivalent command before it runs anything.
 | `--top-strain`, `--bottom-strain` | separate limits; `--bottom-strain 0` keeps a substrate unstrained |
 | `--twist 1.0:1.2` | list only this range of angles, in degrees |
 | `--atoms N` | largest number of atoms in the cell |
-| `--symmetric` | keep the 3/6-fold or 4-fold rotation; fast at small angles |
+| `--symmetric` | keep only cells with the 3/6-fold or 4-fold rotation of the layers |
 | `--interlayer-distance d` | gap from the highest atom of the bottom layer to the lowest atom of the top layer, in Å |
 
 A positive twist turns the top layer counter-clockwise relative to the bottom
@@ -106,10 +105,14 @@ every option.
 
 - One search covers **every twist angle**. There is no angle range or step to choose.
 - For graphene on MoS₂ up to 30 Å, at 1% strain per layer, it lists all 278 distinct cells
-  in 0.03 s. pymatgen finds the same 278 in about 7 minutes. Twister finds 65 of them in
+  in 0.014 s. pymatgen finds the same 278 in about 7 minutes. Twister finds 65 of them in
   82 s, and CellMatch does not finish in 10 minutes.
 - In tests on eight different bilayers, no other code found a cell that CELLSTINE missed.
-- Compared with 3.0.2, searches run 1.5 to 6 times faster and find the same number of cells.
+- For twisted graphene it is faster than every other code tested, at every size up to 300 Å,
+  and finds all 2,049 cells. For very many strained cells, ask for a shortlist with
+  `--max-candidates`.
+- Compared with 3.1.0, twisted graphene up to 100 Å runs 42 times faster and strained layers
+  about twice as fast, with the same number of cells.
 - The mathematics of the method is **machine-checked in Lean 4**: 677 theorems and lemmas,
   including that the strain test is exact and that no equivalent bilayers are confused.
 - The Python code is tested against those statements, against a brute-force search and

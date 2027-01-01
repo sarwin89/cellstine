@@ -4,7 +4,7 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0206,
+    "seconds": 0.0072,
     "found": 15
    },
    "pymatgen": {
@@ -19,7 +19,7 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.2525,
+    "seconds": 0.1366,
     "found": 14
    },
    "Twister": {
@@ -29,6 +29,11 @@
    },
    "CellMatch": {
     "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 0.3211,
+    "found": 15
    }
   }
  },
@@ -37,7 +42,7 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0271,
+    "seconds": 0.0085,
     "found": 41
    },
    "pymatgen": {
@@ -52,7 +57,7 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.2459,
+    "seconds": 0.1366,
     "found": 11
    },
    "Twister": {
@@ -62,6 +67,11 @@
    },
    "CellMatch": {
     "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 4.243,
+    "found": 25
    }
   }
  },
@@ -70,7 +80,7 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0247,
+    "seconds": 0.0103,
     "found": 82
    },
    "pymatgen": {
@@ -85,7 +95,7 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.1635,
+    "seconds": 0.1303,
     "found": 16
    },
    "Twister": {
@@ -95,6 +105,11 @@
    },
    "CellMatch": {
     "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 9.6216,
+    "found": 41
    }
   }
  },
@@ -103,7 +118,7 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0109,
+    "seconds": 0.0084,
     "found": 57
    },
    "pymatgen": {
@@ -118,7 +133,7 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.2014,
+    "seconds": 0.1983,
     "found": 12
    },
    "Twister": {
@@ -130,6 +145,11 @@
     "status": "ok",
     "seconds": 381.8623,
     "found": 57
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 4.4149,
+    "found": 35
    }
   }
  },
@@ -138,7 +158,7 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0167,
+    "seconds": 0.0091,
     "found": 28
    },
    "pymatgen": {
@@ -153,7 +173,7 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.0974,
+    "seconds": 0.0932,
     "found": 5
    },
    "Twister": {
@@ -163,6 +183,11 @@
    },
    "CellMatch": {
     "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 2.936,
+    "found": 3
    }
   }
  },
@@ -171,7 +196,7 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0129,
+    "seconds": 0.0074,
     "found": 58
    },
    "pymatgen": {
@@ -186,7 +211,7 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.2119,
+    "seconds": 0.1822,
     "found": 8
    },
    "Twister": {
@@ -196,6 +221,11 @@
    },
    "CellMatch": {
     "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 4.5191,
+    "found": 2
    }
   }
  },
@@ -204,7 +234,7 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0126,
+    "seconds": 0.0094,
     "found": 2
    },
    "pymatgen": {
@@ -219,7 +249,7 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.143,
+    "seconds": 0.1296,
     "found": 0
    },
    "Twister": {
@@ -229,6 +259,11 @@
    },
    "CellMatch": {
     "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 1.0502,
+    "found": 0
    }
   }
  },
@@ -237,7 +272,7 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0132,
+    "seconds": 0.0063,
     "found": 72
    },
    "pymatgen": {
@@ -252,7 +287,7 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.295,
+    "seconds": 0.2378,
     "found": 19
    },
    "Twister": {
@@ -262,6 +297,11 @@
    },
    "CellMatch": {
     "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 3.8675,
+    "found": 0
    }
   }
  },
@@ -270,12 +310,12 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0104,
+    "seconds": 0.0066,
     "found": 2
    },
    "CELLSTINE --symmetric": {
     "status": "ok",
-    "seconds": 0.0113,
+    "seconds": 0.0074,
     "found": 2
    },
    "pymatgen": {
@@ -290,7 +330,7 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.1288,
+    "seconds": 0.1147,
     "found": 2
    },
    "Twister": {
@@ -302,6 +342,11 @@
     "status": "ok",
     "seconds": 71.0612,
     "found": 2
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 0.0609,
+    "found": 2
    }
   }
  },
@@ -310,12 +355,12 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.011,
+    "seconds": 0.0101,
     "found": 5
    },
    "CELLSTINE --symmetric": {
     "status": "ok",
-    "seconds": 0.0096,
+    "seconds": 0.0113,
     "found": 5
    },
    "pymatgen": {
@@ -330,7 +375,7 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.1087,
+    "seconds": 0.1517,
     "found": 4
    },
    "Twister": {
@@ -342,6 +387,11 @@
     "status": "ok",
     "seconds": 389.29,
     "found": 5
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 0.156,
+    "found": 5
    }
   }
  },
@@ -350,12 +400,12 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0142,
+    "seconds": 0.0094,
     "found": 8
    },
    "CELLSTINE --symmetric": {
     "status": "ok",
-    "seconds": 0.0103,
+    "seconds": 0.0107,
     "found": 8
    },
    "pymatgen": {
@@ -370,7 +420,7 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.1307,
+    "seconds": 0.1935,
     "found": 8
    },
    "Twister": {
@@ -380,6 +430,11 @@
    },
    "CellMatch": {
     "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 0.2461,
+    "found": 8
    }
   }
  },
@@ -388,12 +443,12 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0255,
+    "seconds": 0.0109,
     "found": 20
    },
    "CELLSTINE --symmetric": {
     "status": "ok",
-    "seconds": 0.01,
+    "seconds": 0.0082,
     "found": 20
    },
    "pymatgen": {
@@ -408,12 +463,17 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.132,
+    "seconds": 0.1182,
     "found": 17
    },
    "Twister": {
     "status": "ok",
     "seconds": 56.95,
+    "found": 20
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 0.5291,
     "found": 20
    }
   }
@@ -423,12 +483,12 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0514,
+    "seconds": 0.0086,
     "found": 37
    },
    "CELLSTINE --symmetric": {
     "status": "ok",
-    "seconds": 0.0128,
+    "seconds": 0.014,
     "found": 37
    },
    "pymatgen": {
@@ -443,12 +503,17 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.1372,
+    "seconds": 0.1816,
     "found": 31
    },
    "Twister": {
     "status": "ok",
     "seconds": 202.5951,
+    "found": 37
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 0.9425,
     "found": 37
    }
   }
@@ -458,12 +523,12 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.2659,
+    "seconds": 0.0225,
     "found": 82
    },
    "CELLSTINE --symmetric": {
     "status": "ok",
-    "seconds": 0.0165,
+    "seconds": 0.0091,
     "found": 82
    },
    "hetbuilder": {
@@ -471,11 +536,16 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.1677,
+    "seconds": 0.1446,
     "found": 63
    },
    "Twister": {
     "status": "stopped after 600 s"
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 1.6536,
+    "found": 82
    }
   }
  },
@@ -484,18 +554,23 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.834,
+    "seconds": 0.0336,
     "found": 146
    },
    "CELLSTINE --symmetric": {
     "status": "ok",
-    "seconds": 0.0251,
+    "seconds": 0.0144,
     "found": 146
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.1781,
+    "seconds": 0.2009,
     "found": 83
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 2.2239,
+    "found": 146
    }
   }
  },
@@ -504,18 +579,23 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 2.2007,
+    "seconds": 0.0498,
     "found": 228
    },
    "CELLSTINE --symmetric": {
     "status": "ok",
-    "seconds": 0.029,
+    "seconds": 0.0133,
     "found": 228
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.2218,
+    "seconds": 0.2011,
     "found": 86
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 3.2825,
+    "found": 228
    }
   }
  },
@@ -524,18 +604,23 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 13.1697,
+    "seconds": 0.115,
     "found": 513
    },
    "CELLSTINE --symmetric": {
     "status": "ok",
-    "seconds": 0.036,
+    "seconds": 0.0323,
     "found": 513
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.3785,
+    "seconds": 0.3469,
     "found": 84
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 8.7257,
+    "found": 487
    }
   }
  },
@@ -544,13 +629,23 @@
   "codes": {
    "CELLSTINE --symmetric": {
     "status": "ok",
-    "seconds": 0.0553,
+    "seconds": 0.056,
     "found": 908
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.5621,
+    "seconds": 0.7909,
     "found": 84
+   },
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.2281,
+    "found": 908
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 19.3964,
+    "found": 530
    }
   }
  },
@@ -559,13 +654,23 @@
   "codes": {
    "CELLSTINE --symmetric": {
     "status": "ok",
-    "seconds": 0.2326,
+    "seconds": 0.1101,
     "found": 2049
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 1.3265,
+    "seconds": 1.3069,
     "found": 92
+   },
+   "CELLSTINE": {
+    "status": "ok",
+    "seconds": 0.3982,
+    "found": 2049
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 45.124,
+    "found": 530
    }
   }
  },
@@ -574,7 +679,7 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0115,
+    "seconds": 0.0061,
     "found": 1
    },
    "pymatgen": {
@@ -589,7 +694,7 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.136,
+    "seconds": 0.1166,
     "found": 1
    },
    "Twister": {
@@ -601,6 +706,16 @@
     "status": "ok",
     "seconds": 65.7435,
     "found": 1
+   },
+   "CELLSTINE, 500 cells": {
+    "status": "ok",
+    "seconds": 0.0065,
+    "found": 1
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 1.3681,
+    "found": 1
    }
   }
  },
@@ -609,7 +724,7 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0108,
+    "seconds": 0.0066,
     "found": 6
    },
    "pymatgen": {
@@ -624,7 +739,7 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.1439,
+    "seconds": 0.126,
     "found": 4
    },
    "Twister": {
@@ -636,6 +751,16 @@
     "status": "ok",
     "seconds": 203.7287,
     "found": 6
+   },
+   "CELLSTINE, 500 cells": {
+    "status": "ok",
+    "seconds": 0.0072,
+    "found": 6
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 3.1448,
+    "found": 6
    }
   }
  },
@@ -644,7 +769,7 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0173,
+    "seconds": 0.0113,
     "found": 20
    },
    "pymatgen": {
@@ -659,7 +784,7 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.1507,
+    "seconds": 0.1256,
     "found": 7
    },
    "Twister": {
@@ -671,6 +796,16 @@
     "status": "ok",
     "seconds": 523.5252,
     "found": 20
+   },
+   "CELLSTINE, 500 cells": {
+    "status": "ok",
+    "seconds": 0.0166,
+    "found": 20
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 5.9658,
+    "found": 15
    }
   }
  },
@@ -679,7 +814,7 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0254,
+    "seconds": 0.0138,
     "found": 278
    },
    "pymatgen": {
@@ -694,7 +829,7 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.1983,
+    "seconds": 0.1669,
     "found": 25
    },
    "Twister": {
@@ -704,6 +839,16 @@
    },
    "CellMatch": {
     "status": "stopped after 600 s"
+   },
+   "CELLSTINE, 500 cells": {
+    "status": "ok",
+    "seconds": 0.0207,
+    "found": 278
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 12.1458,
+    "found": 91
    }
   }
  },
@@ -712,7 +857,7 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 0.0862,
+    "seconds": 0.0325,
     "found": 2123
    },
    "pymatgen": {
@@ -720,13 +865,23 @@
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.2515,
+    "seconds": 0.197,
     "found": 46
    },
    "Twister": {
     "status": "ok",
     "seconds": 319.2402,
     "found": 100
+   },
+   "CELLSTINE, 500 cells": {
+    "status": "ok",
+    "seconds": 0.0466,
+    "found": 2123
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 14.9741,
+    "found": 214
    }
   }
  },
@@ -735,13 +890,23 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 1.4927,
+    "seconds": 0.403,
     "found": 46002
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.3405,
+    "seconds": 0.2959,
     "found": 72
+   },
+   "CELLSTINE, 500 cells": {
+    "status": "ok",
+    "seconds": 0.116,
+    "found": 986
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 28.1782,
+    "found": 226
    }
   }
  },
@@ -750,13 +915,23 @@
   "codes": {
    "CELLSTINE": {
     "status": "ok",
-    "seconds": 26.3492,
+    "seconds": 5.8695,
     "found": 434676
    },
    "supercell-core": {
     "status": "ok",
-    "seconds": 0.5368,
+    "seconds": 0.3018,
     "found": 76
+   },
+   "CELLSTINE, 500 cells": {
+    "status": "ok",
+    "seconds": 0.2023,
+    "found": 1051
+   },
+   "MLM": {
+    "status": "ok",
+    "seconds": 33.2704,
+    "found": 226
    }
   }
  }

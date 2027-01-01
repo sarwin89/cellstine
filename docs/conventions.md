@@ -107,7 +107,7 @@ the bilayer. Without it, the longer **c** vector of the two inputs is kept.
 | To | Use |
 | --- | --- |
 | limit the cell | `--length`, `--atoms` |
-| reach small twist angles quickly | `--symmetric` (two hexagonal or two square layers) |
+| keep the rotation axis of the layers | `--symmetric` (two hexagonal or two square layers) |
 | avoid long thin cells | `--max-cell-aspect-ratio`, `--min-cell-angle`, `--max-cell-angle` |
 | save only the useful cells | `--max-candidates 200` |
 

@@ -155,8 +155,8 @@ def scaling():
     """Time and cells found against the longest moire vector, for each code."""
 
     saved = json.loads((ROOT / "benchmarks" / "results" / "compare_codes.json").read_text(encoding="utf-8"))
-    looks = {"CELLSTINE": ("#257de0", "o"), "CELLSTINE --symmetric": ("#257de0", "."), "pymatgen": ("#f47230", "s"), "hetbuilder": ("#00b894", "^"),
-             "supercell-core": ("#f2a600", "D"), "Twister": ("#ee7fac", "v"), "CellMatch": ("#008a17", "X")}
+    looks = {"CELLSTINE": ("#257de0", "o"), "CELLSTINE, 500 cells": ("#257de0", "."), "pymatgen": ("#f47230", "s"), "hetbuilder": ("#00b894", "^"),
+             "supercell-core": ("#f2a600", "D"), "MLM": ("#7c4dff", "P"), "Twister": ("#ee7fac", "v"), "CellMatch": ("#008a17", "X")}
     pairs = {"twisted graphene": "Twisted graphene, no strain", "graphene / MoS2": "Graphene on MoS$_2$, strain up to 2%"}
     figure, axes = plt.subplots(2, 2, figsize=(6.9, 5.0), sharex="col", gridspec_kw={"height_ratios": [1.35, 1]})
     for column, (pair, title) in enumerate(pairs.items()):
@@ -167,7 +167,7 @@ def scaling():
             done = [(length, brief["codes"][code]) for length, brief in runs
                     if brief["codes"].get(code, {}).get("status") == "ok"]
             style = {"color": colour, "marker": marker, "markersize": 5.5, "linewidth": 2 if code == "CELLSTINE" else 1.4,
-                     "linestyle": "--" if "symmetric" in code else "-",
+                     "linestyle": "--" if "500" in code else "-",
                      "markeredgecolor": "white", "markeredgewidth": 0.6, "zorder": 5 if code == "CELLSTINE" else 3}
             lengths = [length for length, _ in done]
             above.plot(lengths, [row["seconds"] for _, row in done], label=code, **style)
@@ -188,7 +188,7 @@ def scaling():
         below.set_xlabel(r"longest moir\'e vector ($\mathrm{\AA}$)".replace("\\'e", "\u00e9"))
     axes[0, 0].set_ylabel("time (s)")
     axes[1, 0].set_ylabel("distinct cells found")
-    figure.legend(*axes[0, 0].get_legend_handles_labels(), loc="upper center", ncol=4, frameon=False, fontsize=8,
+    figure.legend(*axes[0, 1].get_legend_handles_labels(), loc="upper center", ncol=4, frameon=False, fontsize=8,
                   handlelength=2.2, columnspacing=1.6)
     figure.tight_layout(rect=(0, 0, 1, 0.91))
     figure.savefig(IMAGES / "scaling.png")

@@ -68,9 +68,9 @@ they may not be what is meant.
 - **Angle.** The twist is an output. For "1.05 degrees", search with a window such as
   `--twist 1.0:1.1` and report which commensurate angle you chose.
 
-For small angles between two hexagonal or two square layers, pass `--symmetric`
-(`symmetric=True`): near 1° it took 0.2 s instead of 29 s and found the same cells. For a monolayer or slab,
-pass `--surface` to `symmetry kpoints` and `kpath`.
+Searches are fast at small angles too. Pass `--symmetric` (`symmetric=True`) only when the
+cell must keep the common rotation axis of two hexagonal or two square layers. For large
+strained searches set `--max-candidates`. For a monolayer or slab, pass `--surface` to `symmetry kpoints` and `kpath`.
 
 ### Before you hand over a structure
 

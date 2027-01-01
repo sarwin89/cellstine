@@ -35,10 +35,10 @@ with 15 Å of vacuum:
 cellstine moire build runs/moire/<run-id>/manifest.json --indexes 2 --interlayer-distance 3.35 --vacuum 15 --output-dir output/tbg
 ```
 
-For small angles use `--symmetric`. This lists the cells near the magic angle:
+Small angles need longer cells. This lists the cells near the magic angle:
 
 ```bash
-cellstine moire search input/examples/graph.vasp input/examples/graph.vasp --length 140 --rigid --symmetric --twist 1.0:1.2
+cellstine moire search input/examples/graph.vasp input/examples/graph.vasp --length 140 --rigid --twist 1.0:1.2
 ```
 
 ## 2. Two different layers: graphene on MoS₂

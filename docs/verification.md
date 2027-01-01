@@ -5,7 +5,7 @@
 One CELLSTINE search covers **every twist angle**. The angle is a result of the search,
 so there is no range or step to choose, and no cell is lost between two steps. Of the
 codes below, pymatgen also needs no angle, because it compares side lengths and areas.
-The other four sweep the angle in steps.
+The other five sweep the angle in steps.
 
 ### Compared with other codes
 
@@ -16,16 +16,16 @@ lattices. Each entry is the time and, in brackets, the number of distinct cells 
 "Cells" counts all distinct cells found by any code.
 
 <!-- table:start -->
-| Layers, longest vector, strain | Cells | CELLSTINE | pymatgen | hetbuilder | supercell-core | Twister | CellMatch |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Twisted graphene, 25 Å, no strain | 15 | 0.021 s (15) | 19 s (15) | 51 s (14) | 0.25 s (14) | 55 s (15) | > 600 s |
-| Graphene / hBN, 20 Å, 2% | 41 | 0.027 s (41) | 30 s (41) | 48 s (15) | 0.25 s (11) | 37 s (23) | > 600 s |
-| Graphene / MoS₂, 25 Å, 2% | 82 | 0.025 s (82) | 125 s (82) | 76 s (10) | 0.16 s (16) | 44 s (38) | > 600 s |
-| FeSe / SrTiO₃(001), 25 Å, 4% | 57 | 0.011 s (57) | 6.3 s (57) | 22 s (10) | 0.20 s (12) | 26 s (29) | 382 s (57) |
-| Graphene / FeSe, 25 Å, 2% | 28 | 0.017 s (28) | 82 s (28) | 19 s (3) | 0.097 s (5) | 23 s (3) | > 600 s |
-| Graphene / black P, 25 Å, 2% | 58 | 0.013 s (58) | 113 s (58) | 38 s (5) | 0.21 s (8) | 29 s (2) | > 600 s |
-| 1T′-WTe₂ / MoS₂, 25 Å, 2% | 2 | 0.013 s (2) | 6.3 s (2) | 23 s (2) | 0.14 s (0) | 13 s (0) | > 600 s |
-| ReS₂ / graphene, 30 Å, 2% | 72 | 0.013 s (72) | 227 s (72) | 224 s (12) | 0.29 s (19) | 90 s (0) | > 600 s |
+| Layers, longest vector, strain | Cells | CELLSTINE | supercell-core | MLM | pymatgen | hetbuilder | Twister | CellMatch |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Twisted graphene, 25 Å, no strain | 15 | 0.007 s (15) | 0.14 s (14) | 0.32 s (15) | 19 s (15) | 51 s (14) | 55 s (15) | > 600 s |
+| Graphene / hBN, 20 Å, 2% | 41 | 0.009 s (41) | 0.14 s (11) | 4.2 s (25) | 30 s (41) | 48 s (15) | 37 s (23) | > 600 s |
+| Graphene / MoS₂, 25 Å, 2% | 82 | 0.010 s (82) | 0.13 s (16) | 9.6 s (41) | 125 s (82) | 76 s (10) | 44 s (38) | > 600 s |
+| FeSe / SrTiO₃(001), 25 Å, 4% | 57 | 0.008 s (57) | 0.20 s (12) | 4.4 s (35) | 6.3 s (57) | 22 s (10) | 26 s (29) | 382 s (57) |
+| Graphene / FeSe, 25 Å, 2% | 28 | 0.009 s (28) | 0.093 s (5) | 2.9 s (3) | 82 s (28) | 19 s (3) | 23 s (3) | > 600 s |
+| Graphene / black P, 25 Å, 2% | 58 | 0.007 s (58) | 0.18 s (8) | 4.5 s (2) | 113 s (58) | 38 s (5) | 29 s (2) | > 600 s |
+| 1T′-WTe₂ / MoS₂, 25 Å, 2% | 2 | 0.009 s (2) | 0.13 s (0) | 1.1 s (0) | 6.3 s (2) | 23 s (2) | 13 s (0) | > 600 s |
+| ReS₂ / graphene, 30 Å, 2% | 72 | 0.006 s (72) | 0.24 s (19) | 3.9 s (0) | 227 s (72) | 224 s (12) | 90 s (0) | > 600 s |
 <!-- table:end -->
 
 - **No code found a cell that CELLSTINE missed**, in any of these runs or in those of the
@@ -35,28 +35,46 @@ lattices. Each entry is the time and, in brackets, the number of distinct cells 
   angle. hetbuilder keeps one cell for each size at each angle. Twister keeps the smallest
   cells at each angle, for one chosen angle between the supercell vectors (here 60° for
   two hexagonal layers, otherwise 90°, as in its examples).
+- [MLM](https://github.com/anikeya9/Multi-Layer-Moire-MLM-)
+  ([arXiv:2605.05393](https://arxiv.org/abs/2605.05393)) is built for stacks of several
+  layers, which this comparison does not test. At each angle it solves for the coordinates of
+  every lattice vector in the other layer and keeps those close to integers. It then combines
+  vectors with a chosen angle between them (here 60° or 120° for two hexagonal layers,
+  otherwise 90°), so cells of other shapes are not found.
 - supercell-core is a good choice if one low-strain cell per angle is enough.
 
 ### How the time grows with the cell size
 
-![Time and number of cells found against the longest moiré vector, for six codes](images/scaling.png)
+![Time and number of cells found against the longest moiré vector, for the compared codes](images/scaling.png)
+
+For twisted graphene CELLSTINE lists all 2,049 cells up to 300 Å in 0.40 s. supercell-core
+takes 1.3 s there and returns 92 of them, because it keeps one cell per angle. MLM finds every
+cell up to 100 Å, and needs 3.3 s at that size against 0.05 s.
 
 For graphene on MoS₂ at 2% strain, the number of cells grows from 20 at 20 Å to 434,676 at
-80 Å. CELLSTINE lists them all in 26 s. At 30 Å pymatgen needs 411 s for the same 278 cells
-that CELLSTINE finds in 0.03 s, and at 40 Å it passes the 10-minute limit.
+80 Å. CELLSTINE lists them all in 5.9 s. At 30 Å pymatgen needs 411 s for the same 278 cells
+that CELLSTINE finds in 0.014 s, and at 40 Å it passes the 10-minute limit.
 
-supercell-core stays fast at every size, and above about 50 Å it is faster than the general
-CELLSTINE search. The number of cells it returns is limited by the number of angles: 76 of the
-434,676. For twisted graphene, `--symmetric` is faster still and complete: all 2,049 cells
-up to 300 Å in 0.23 s.
+**Where supercell-core is faster.** Above about 50 Å, listing *every* strained cell takes
+CELLSTINE longer than supercell-core needs for its one cell per angle: 5.9 s for 434,676 cells
+against 0.30 s for 76 at 80 Å. Asking for a shortlist is the closer comparison. With
+`--max-candidates 500`, CELLSTINE takes 0.20 s at 80 Å and returns the smallest cells and the
+least strained ones at every size.
 
-The general search also needs more memory as cells grow. For twisted graphene at 200 Å it
-needed more than 1.5 GB, and we did not complete that run. Use `--symmetric` there.
+### Why it is fast
+
+A code that sweeps the angle repeats its work at every step. supercell-core keeps that work
+small: at each angle it scores single lattice vectors, not pairs, and keeps the best two.
+Version 3.1.0 of CELLSTINE had no sweep, but it listed the supercells of each layer, and their
+number grows as the fourth power of the length. Since 3.2.0 the search also works with single
+vectors, without a sweep: each pair of equally long vectors fixes its own angle, and vectors
+with the same angle form the cell. [The search note](../src/cellstine/moire/MOIRE_SEARCH.md#combining-matched-vectors)
+explains why no cell is lost.
 
 ### How this was measured
 
 - The programs are the published ones, called through their own interfaces: pymatgen
-  2026.10.24 (`ZSLGenerator`), hetbuilder 0.6.75, supercell-core 0.1.7,
+  2026.10.24 (`ZSLGenerator`), hetbuilder 0.6.75, supercell-core 0.1.7, MLM (`fastscan`, commit 166a418),
   [Twister](https://github.com/qtm-iisc/Twister) (`get_angle.py`, commit 474156a) and
   [CellMatch](https://data.mendeley.com/datasets/drx9wzhn75/1) (`match_cells.py`,
   AEYD_v1_0). Twister and CellMatch ran unchanged in the older Python versions they
@@ -66,6 +84,12 @@ needed more than 1.5 GB, and we did not complete that run. Use `--symmetric` the
   twist. A finer step finds more cells and takes proportionally longer. CellMatch treats
   one angle per run, so it was run once per angle, and its time includes starting Python
   each time.
+- MLM ran with the tolerance and the limit of 200 matches per angle that its own strained
+  search uses, and with vectors along the lattice axes included. That limit is why it finds
+  487, 530 and 530 graphene cells at 150, 200 and 300 Å. Without it, MLM found all 513 and
+  908 cells at 150 and 200 Å and took longer. Its optional strain fit was not timed.
+- CELLSTINE 3.2.0, supercell-core and MLM were run together for this release. The times of the
+  other four codes are from the 3.1.0 comparison on the same computer.
 - Each search used one processor core of an AMD Ryzen 5 4600H under Linux (WSL), and was
   stopped after 10 minutes. Several codes ran at once on separate cores, so differences of
   some tens of per cent are not significant.
@@ -96,6 +120,24 @@ number of cells every time.
 The gain is largest when many cells are saved, or when a twist range or atom limit is
 given, because 3.1.0 applies these limits earlier.
 
+### Compared with version 3.1.0
+
+Measured the same way, on the same computer, with similar lattices. The number of cells is
+the same in every case.
+
+| Layers, longest vector, strain per layer | Cells | 3.1.0 | 3.2.0 | Speed-up |
+| --- | ---: | ---: | ---: | ---: |
+| Twisted graphene, 100 Å, none | 229 | 3.6 s | 0.085 s | 42× |
+| Twisted graphene, 140 Å, 1.0° to 1.2°, none | 5 | 16 s | 0.12 s | 140× |
+| Graphene / MoS₂, 50 Å, 1% | 14,025 | 1.0 s | 0.53 s | 1.9× |
+| FeSe / SrTiO₃(001), 60 Å, 2% | 44,248 | 2.9 s | 1.6 s | 1.8× |
+| Graphene / FeSe, 45 Å, 1% | 2,934 | 0.30 s | 0.15 s | 2.0× |
+| Graphene / black P, 40 Å, 1% | 2,124 | 0.22 s | 0.12 s | 1.9× |
+| ReS₂ / graphene, 50 Å, 1% | 3,740 | 0.31 s | 0.16 s | 1.9× |
+
+For strained cells most of the time goes into describing and saving them, so the faster
+search shows less in the total.
+
 ### Compared with brute force
 
 The repository keeps a direct enumeration of all supercell pairs as an independent
@@ -119,7 +161,7 @@ What is proved, in physical terms:
 | Statement | Why it matters |
 | --- | --- |
 | Two supercells coincide after a rotation exactly when their metric (Gram) matrices are equal | The search can work without a trial angle |
-| The matrix inequality used to join the layers is equivalent to the limit on principal strain | No cell within the strain limits is rejected, and none outside is accepted |
+| The matrix inequality used to accept a cell is equivalent to the limit on principal strain | No cell within the strain limits is rejected, and none outside is accepted |
 | The twist angle exists and is unique modulo 360° | Each cell has one well-defined angle |
 | The strain sharing used is the optimal one for the two limits | Neither layer is strained more than necessary |
 | Two cells get the same integer label exactly when they are the same bilayer in another basis | Duplicates are removed, and different structures are kept |
@@ -132,6 +174,9 @@ and stacking, *k*-meshes and the Brillouin zone, defect–image distances, and t
 equivalence of defect sites.
 
 ### What this does and does not guarantee
+
+The way 3.2.0 combines matched vectors into cells is not among these proofs. Its short
+argument is in the source, and tests compare it with brute force and with pairing all matches.
 
 The proofs are about the **mathematics**, in exact arithmetic. They do not verify the
 Python program, which uses floating-point numbers for lengths and angles, nor whether a

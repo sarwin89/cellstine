@@ -2,6 +2,18 @@
 
 Dates are those of the release tags.
 
+## 3.2.0 (unreleased)
+
+See the [release notes](docs/release-notes-3.2.0.md).
+
+- Performance: a new bilayer search that combines matched lattice vectors. Twisted graphene
+  up to 100 Å takes 0.09 s instead of 3.6 s, with the same cells. Results are saved faster.
+- Performance: `--max-candidates` finds its shortlist without listing every cell.
+- Changed: cells with equal size and strain are ordered by twist angle. A limited search
+  reports that larger cells exist instead of counting them.
+- Fixed: `gram.search` with lattice vectors rounded to five decimals.
+- Added MLM to `benchmarks/compare_codes.py`.
+
 ## 3.1.0 (unreleased)
 
 See the [release notes](docs/release-notes-3.1.0.md).
