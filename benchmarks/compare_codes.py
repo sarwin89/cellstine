@@ -15,6 +15,10 @@ The other codes are the released packages, called through their own interfaces:
 * pymatgen, ``ZSLGenerator``: Zur-McGill matching, no angle scan;
 * hetbuilder, ``CoincidenceAlgorithm``: C++, scans the twist angle;
 * supercell-core, ``Heterostructure.opt``: scans the angle, best cell per angle;
+* MLM, ``fastscan.run_and_filter``: scans the angle and rounds every lattice vector,
+  many cells per angle for given angles between the supercell vectors.  It is
+  imported from the source folder named by ``MLM_HOME``.  Its optional strain fit,
+  which takes far longer than the search, is not timed;
 * Twister, ``SRC/get_angle.py``: scans the angle, smallest cells per angle, for one
   angle between the supercell vectors.  It is run as its authors distribute it,
   from the folder named by ``TWISTER_HOME``, with the Python named by
@@ -86,7 +90,9 @@ PAIRS = {
 }
 #: ``CELLSTINE --symmetric`` is run only when named: it lists the cells that keep
 #: the common rotation axis, which is every cell of an unstrained hexagonal bilayer.
-CODES = ("CELLSTINE", "pymatgen", "hetbuilder", "supercell-core", "Twister", "CellMatch")
+#: ``CELLSTINE, 500 cells`` asks for the shortlist ``--max-candidates 500`` saves: the
+#: smallest cells and the best strain at every size.
+CODES = ("CELLSTINE", "pymatgen", "hetbuilder", "supercell-core", "MLM", "Twister", "CellMatch")
 ANGLE_STEP = 0.1  # degrees, for the codes that scan
 
 
@@ -195,12 +201,13 @@ def same(key, others) -> bool:
 # --------------------------------------------------------------------- the codes
 
 
-def run_cellstine(top, bottom, length, strain, symmetric=False):
-    from cellstine.moire.search.gram import SearchConfig, search
+def run_cellstine(top, bottom, length, strain, symmetric=False, count=0):
+    from cellstine.moire.search import gram
 
     start = time.perf_counter()
-    result = search(SearchConfig(top_basis=top.T, bottom_basis=bottom.T, max_length=length,
-                                 top_strain=0.5 * strain, bottom_strain=0.5 * strain, symmetric=symmetric))
+    config = gram.SearchConfig(top_basis=top.T, bottom_basis=bottom.T, max_length=length,
+                               top_strain=0.5 * strain, bottom_strain=0.5 * strain, symmetric=symmetric)
+    result = gram.search_smallest(config, count) if count else gram.search(config)
     seconds = time.perf_counter() - start
     return seconds, [(m.T, n.T) for m, n in zip(result.top_matrices, result.bottom_matrices)]
 
@@ -284,6 +291,26 @@ def run_supercell_core(top, bottom, length, strain):
         turned = np.array([[c, -s], [s, c]]) @ top.T
         pairs.append((np.rint(np.linalg.solve(turned, bottom.T @ m)).T, np.rint(m).T))
     return seconds, pairs
+
+
+def run_mlm(top, bottom, length, strain):
+    sys.path.insert(0, str(Path(os.environ["MLM_HOME"]) / "src"))
+    from MLM.fastscan import run_and_filter
+
+    reach = _reach(top, bottom, length)
+    hexagonal = rotation_order(top) == rotation_order(bottom) == 6
+    start_angle = ANGLE_STEP if np.allclose(top, bottom) else 0.0
+    # The settings its own strained search makes: a tolerance that grows with the
+    # vector, a quarter wider than strain and half an angle step need, and the 200
+    # shortest matches per angle.  Axis points are added, or it would miss cells.
+    start = time.perf_counter()
+    found = run_and_filter(
+        *bottom, *top, start_angle, scan_range(top, bottom) + 0.5 * ANGLE_STEP, ANGLE_STEP, 5e-4, -reach, reach + 1,
+        (60.0, 120.0) if hexagonal else (90.0,), include_axes=True, max_per_angle=200,
+        relative_tol=1.25 * (strain + 0.5 * math.radians(ANGLE_STEP)))
+    seconds = time.perf_counter() - start
+    return seconds, [([[row["m1"], row["m2"]] for row in pair[:2]], [[row["n1"], row["n2"]] for row in pair[:2]])
+                     for block in found for pair in block["results"]]
 
 
 def twister_input(top, bottom, length, strain) -> str:
@@ -379,8 +406,9 @@ def run_cellmatch(top, bottom, length, strain):
     return seconds, pairs
 
 
-RUNNERS = {"CELLSTINE": run_cellstine, "CELLSTINE --symmetric": partial(run_cellstine, symmetric=True), "pymatgen": run_pymatgen, "hetbuilder": run_hetbuilder,
-           "supercell-core": run_supercell_core, "Twister": run_twister, "CellMatch": run_cellmatch}
+RUNNERS = {"CELLSTINE": run_cellstine, "CELLSTINE --symmetric": partial(run_cellstine, symmetric=True),
+           "CELLSTINE, 500 cells": partial(run_cellstine, count=500), "pymatgen": run_pymatgen, "hetbuilder": run_hetbuilder,
+           "supercell-core": run_supercell_core, "MLM": run_mlm, "Twister": run_twister, "CellMatch": run_cellmatch}
 
 
 def _worker(code: str, pair: str, length: float, output: str) -> None:

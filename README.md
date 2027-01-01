@@ -2,7 +2,7 @@
 
 **Commensurate moiré cells, surfaces, interfaces, adsorbates and point defects for first-principles calculations.**
 
-[![Version 3.1.0](https://img.shields.io/badge/version-3.1.0-informational)](https://github.com/sarwin89/cellstine/blob/main/CHANGELOG.md)
+[![Version 3.2.0](https://img.shields.io/badge/version-3.2.0-informational)](https://github.com/sarwin89/cellstine/blob/main/CHANGELOG.md)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](#installation)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/sarwin89/cellstine/blob/main/LICENSE)
 

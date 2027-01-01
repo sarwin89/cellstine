@@ -12,6 +12,7 @@ import json
 import sys
 import zipfile
 from dataclasses import dataclass
+from itertools import chain
 from pathlib import Path
 from typing import Any
 
@@ -39,17 +40,33 @@ def _json_size(value: Any) -> int:
     return sum(len(part) for part in encoder.iterencode(value))
 
 
+def _rectangular(values: list[Any]) -> tuple[list[Any], tuple[int, ...]]:
+    """Leaves and shape of the 2x2 matrices and pairs that make up most columns.
+
+    Deeper or uneven nesting is left in place for the general check.
+    """
+    shape = (len(values),)
+    while len(shape) < 3 and set(map(type, values)) == {list}:
+        lengths = set(map(len, values))
+        if len(lengths) != 1 or lengths == {0}:
+            break
+        shape += (lengths.pop(),)
+        values = list(chain.from_iterable(values))
+    return values, shape
+
+
 def _numeric_column(values: list[Any]) -> np.ndarray | None:
     """Use an array only for uniform plain numeric leaf types, without coercion.
 
     Check types before invoking NumPy: unknown objects must never get an
     opportunity to execute an array conversion hook during serialization.
     """
+    values, shape = _rectangular(values)
     expected = type(values[0]) if values else None
     if expected in (int, float, bool):
         # Most candidate fields are scalar columns. Avoid the nested-list
         # traversal machinery while retaining the exact plain-type guard.
-        if any(type(item) is not expected for item in values):
+        if set(map(type, values)) != {expected}:
             return None
     else:
         expected = None
@@ -88,7 +105,7 @@ def _numeric_column(values: list[Any]) -> np.ndarray | None:
         dtype = np.dtype("b1")
     else:
         return None
-    return np.ascontiguousarray(array, dtype=dtype)
+    return np.ascontiguousarray(array, dtype=dtype).reshape(shape + array.shape[1:])
 
 
 def _prepare_archive(document: dict[str, Any]) -> _Plan:

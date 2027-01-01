@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cellstine"
-version = "3.1.0"
+version = "3.2.0"
 description = "Commensurate moire cells, surfaces, interfaces, adsorbates and point defects for first-principles calculations"
 readme = "README.md"
 requires-python = ">=3.10"

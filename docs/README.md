@@ -18,7 +18,7 @@ Reference:
 
 - [Command line and guided mode](cli.md)
 - [Usage guide](../USAGE_GUIDE.md), including the Python interface
-- [Release notes for 3.1.0](release-notes-3.1.0.md) and [changelog](../CHANGELOG.md)
+- Release notes for [3.2.0](release-notes-3.2.0.md) and [3.1.0](release-notes-3.1.0.md), and the [changelog](../CHANGELOG.md)
 
 How it works:
 
