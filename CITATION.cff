@@ -6,6 +6,7 @@ authors:
   - family-names: Chandran
     given-names: Sarwin
 version: 3.2.0
+date-released: 2027-01-01
 license: MIT
 repository-code: "https://github.com/sarwin89/cellstine"
 keywords:

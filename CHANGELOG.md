@@ -2,7 +2,7 @@
 
 Dates are those of the release tags.
 
-## 3.2.0 (unreleased)
+## 3.2.0 (2027-01-01)
 
 See the [release notes](docs/release-notes-3.2.0.md).
 
@@ -16,7 +16,7 @@ See the [release notes](docs/release-notes-3.2.0.md).
 - Added Lean proofs of the new search to `proofs/`.
 - CELLSTINE can now be installed from PyPI: `pip install "cellstine[all]"`.
 
-## 3.1.0 (unreleased)
+## 3.1.0 (not released separately; part of 3.2.0)
 
 See the [release notes](docs/release-notes-3.1.0.md).
 
