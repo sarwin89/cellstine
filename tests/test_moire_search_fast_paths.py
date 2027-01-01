@@ -2,7 +2,7 @@
 
 Each fast path replaces an exact computation with another exact computation:
 gcd-free keys for primitive pairs, the twist window applied before folding,
-atom caps applied while the tables are generated, and results written with the
+atom caps applied while cells are formed, and results written with the
 C JSON encoder.  These tests pin each one to the computation it replaced.
 """
 
@@ -16,12 +16,6 @@ import pytest
 
 from cellstine.core.symmetry2d import lattice_point_group, proper_subgroup
 from cellstine.moire.search.gram import SearchConfig, _common_basis_keys, search
-from cellstine.moire.search.gram_lattice import (
-    _first_per_key,
-    _fold_sublattices,
-    _hermite_normal_form,
-    _lexicographic_minimum,
-)
 from cellstine.moire.search.gram_pairs import (
     _canonical_pair_keys,
     _pair_orbit_keys,
@@ -115,18 +109,6 @@ def test_primitive_orbit_keys_preserve_asymmetric_layer_group_partitions(top_kin
         _pair_orbit_keys(top, bottom, top_group, bottom_group))
 
 
-def test_incremental_sublattice_folding_matches_folding_all_images_at_once():
-    group = lattice_point_group(hexagonal_basis(2.46))
-    rng = np.random.default_rng(3)
-    first = rng.integers(-9, 10, size=(2000, 2))
-    second = rng.integers(-9, 10, size=(2000, 2))
-    keep = first[:, 0] * second[:, 1] - first[:, 1] * second[:, 0] > 0
-    first, second = first[keep], second[keep]
-    stacked = np.stack([_hermite_normal_form(first @ g.T, second @ g.T) for g in group])
-    expected = _first_per_key(_lexicographic_minimum(stacked))
-    np.testing.assert_array_equal(_fold_sublattices(first, second, group), expected)
-
-
 def _config(**changes) -> SearchConfig:
     basis = hexagonal_basis(2.46)
     config = SearchConfig(basis, basis, 40.0, 0.0, 0.0, top_atoms=2, bottom_atoms=2)
@@ -158,7 +140,6 @@ def test_an_atom_cap_keeps_exactly_the_uncapped_candidates_below_it():
     capped = search(replace(strained, max_atoms=300))
     expected = {key for key, offset in _keyed(everything).items() if everything.atom_counts[offset] <= 300}
     assert set(_keyed(capped)) == expected
-    assert capped.stats["n_top_rows_unfolded"] < everything.stats["n_top_rows_unfolded"]
 
 
 def test_results_are_written_in_the_same_bytes_as_the_streaming_encoder(tmp_path):

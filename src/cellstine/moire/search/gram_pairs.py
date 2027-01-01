@@ -1,7 +1,6 @@
 """Joining the two layer families and reading off their invariants.
 
-The Loewner acceptance test, the bucketed join over the two basis tables, the
-principal stretches and twist angles of an accepted pair, the Pareto front, and
+The Loewner acceptance test, the principal stretches and twist angles of an accepted pair, the Pareto front, and
 the canonical keys that identify pairs describing the same bilayer.
 """
 
@@ -11,11 +10,8 @@ import math
 
 import numpy as np
 
-from .gram_config import SearchConfig, _JOIN_CHUNK, _REL, _SLACK
+from .gram_config import SearchConfig, _REL
 from .gram_lattice import (
-    _BottomIndex,
-    _Table,
-    _expand,
     _hermite_normal_form,
     _lexicographic_min_pair,
 )
@@ -30,97 +26,6 @@ def _loewner_mask(p11, p12, p22, q11, q12, q22, lower, upper, tolerance=0.0):
         & (b11 + b22 >= -tolerance)
         & (b11 * b22 - b12 * b12 >= -tolerance)
     )
-
-
-def _join_candidates(top: _Table, index: _BottomIndex, lower: float, upper: float):
-    """Four-probe bucket join with bucket-local off-diagonal windows."""
-    output_top, output_bottom = [], []
-    width = index.width
-    bucket_top11 = np.floor((np.log(top.g11) + np.log(lower)) / width).astype(np.int64)
-    bucket_top22 = np.floor((np.log(top.g22) + np.log(lower)) / width).astype(np.int64)
-    for start in range(0, len(top), _JOIN_CHUNK):
-        stop = min(start + _JOIN_CHUNK, len(top))
-        selection = slice(start, stop)
-        p11, p12, p22 = top.g11[selection], top.g12[selection], top.g22[selection]
-        top_indices = np.arange(start, stop)
-        for offset11 in (0, 1):
-            for offset22 in (0, 1):
-                bucket11 = bucket_top11[selection] + offset11
-                bucket22 = bucket_top22[selection] + offset22
-                valid = (
-                    (bucket11 >= index.min11)
-                    & (bucket11 <= index.max11)
-                    & (bucket22 >= index.min22)
-                    & (bucket22 <= index.max22)
-                )
-                q11_low = np.maximum(lower * p11, np.exp(width * bucket11))
-                q11_high = np.minimum(upper * p11, np.exp(width * (bucket11 + 1)))
-                q22_low = np.maximum(lower * p22, np.exp(width * bucket22))
-                q22_high = np.minimum(upper * p22, np.exp(width * (bucket22 + 1)))
-                low_radius = np.sqrt(
-                    np.maximum(q11_high - lower * p11, 0.0)
-                    * np.maximum(q22_high - lower * p22, 0.0)
-                )
-                high_radius = np.sqrt(
-                    np.maximum(upper * p11 - q11_low, 0.0)
-                    * np.maximum(upper * p22 - q22_low, 0.0)
-                )
-                padding = _SLACK * (1.0 + np.abs(p12))
-                low12 = np.maximum(
-                    lower * p12 - low_radius, upper * p12 - high_radius
-                ) - padding
-                high12 = np.minimum(
-                    lower * p12 + low_radius, upper * p12 + high_radius
-                ) + padding
-                valid &= (
-                    (q11_low <= q11_high)
-                    & (q22_low <= q22_high)
-                    & (low12 <= high12)
-                )
-                base = index.composite(bucket11, bucket22) * index.scale
-                low = np.searchsorted(index.key, base + low12, side="left")
-                high = np.searchsorted(index.key, base + high12, side="right")
-                high = np.where(valid, high, low)
-                top_rows, bottom_rows = _expand(low, high, top_indices)
-                if top_rows.size == 0:
-                    continue
-                top11, bottom11 = top.g11[top_rows], index.g11[bottom_rows]
-                keep = (bottom11 >= lower * top11 * (1.0 - _SLACK)) & (
-                    bottom11 <= upper * top11 * (1.0 + _SLACK)
-                )
-                if not np.any(keep):
-                    continue
-                top_rows, bottom_rows = top_rows[keep], bottom_rows[keep]
-                top11, bottom11 = top11[keep], bottom11[keep]
-                top22, bottom22 = top.g22[top_rows], index.g22[bottom_rows]
-                keep = (bottom22 >= lower * top22 * (1.0 - _SLACK)) & (
-                    bottom22 <= upper * top22 * (1.0 + _SLACK)
-                )
-                if not np.any(keep):
-                    continue
-                top_rows, bottom_rows = top_rows[keep], bottom_rows[keep]
-                top11, bottom11 = top11[keep], bottom11[keep]
-                top22, bottom22 = top22[keep], bottom22[keep]
-                top12, bottom12 = top.g12[top_rows], index.g12[bottom_rows]
-                tolerance = 1e-9 * top11 * top22
-                keep = _loewner_mask(
-                    top11,
-                    top12,
-                    top22,
-                    bottom11,
-                    bottom12,
-                    bottom22,
-                    lower,
-                    upper,
-                    tolerance,
-                )
-                if np.any(keep):
-                    output_top.append(top_rows[keep])
-                    output_bottom.append(bottom_rows[keep])
-    if not output_top:
-        empty = np.zeros(0, dtype=np.int64)
-        return empty, empty
-    return np.concatenate(output_top), np.concatenate(output_bottom)
 
 
 def _stretches_from_gram(p11, p12, p22, q11, q12, q22):
@@ -324,12 +229,17 @@ def _primitive_orbit_keys(
     top_group: np.ndarray,
     bottom_group: np.ndarray,
 ) -> np.ndarray:
-    """:func:`_pair_orbit_keys` for primitive pairs, by integer matmul only.
+    """:func:`_pair_orbit_keys` for primitive pairs, by integer arithmetic only.
 
-    The sign-normalised numerator is sent to ``G_b W inv(G_t)`` while
-    ``|det M|`` stays fixed. Since ``inv(G_t) = det(G_t) adj(G_t)`` for a
-    unimodular operation, this also covers paired mirrors under dev's existing
-    policy. The determinant factor accounts for the changed sign of ``det M``.
+    The sign-normalised numerator ``W`` is sent to ``G_b W inv(G_t)`` while ``|det M|``
+    stays fixed. Since ``inv(G_t) = det(G_t) adj(G_t)`` for a unimodular operation, this
+    also covers paired mirrors; the determinant factor accounts for the changed sign of
+    ``det M``.
+
+    Each image is linear in the four entries of ``W``, and so is packing them as the
+    digits of one integer.  The smallest packed image identifies the orbit, at four
+    multiplications per image, as long as every digit fits; otherwise the images are
+    compared entry by entry.
     """
 
     keys = _primitive_pair_keys(top_matrices, bottom_matrices)
@@ -337,33 +247,34 @@ def _primitive_orbit_keys(
         return keys
     top = np.asarray(top_group, dtype=np.int64)
     bottom = np.asarray(bottom_group, dtype=np.int64)
-    combinations = _reduced_symmetry_combinations(top, bottom)
-    if len(combinations) <= 1:
-        return keys
-    w00, w01, w10, w11 = keys[:, 1], keys[:, 2], keys[:, 3], keys[:, 4]
-    best: np.ndarray | None = None
-    for left, right in combinations:
-        rotation_top, rotation_bottom = top[left], bottom[right]
-        det_top = int(rotation_top[0, 0]) * int(rotation_top[1, 1]) - int(rotation_top[0, 1]) * int(rotation_top[1, 0])
-        det_bottom = int(rotation_bottom[0, 0]) * int(rotation_bottom[1, 1]) - int(rotation_bottom[0, 1]) * int(rotation_bottom[1, 0])
-        if det_top not in (-1, 1) or det_bottom != det_top:
+    images = []
+    for left, right in _reduced_symmetry_combinations(top, bottom):
+        (a, b), (c, d) = top[left].tolist()
+        determinant = a * d - b * c
+        (e, f), (g, h) = bottom[right].tolist()
+        if determinant not in (-1, 1) or e * h - f * g != determinant:
             raise ValueError("primitive orbit keys need matching unimodular layer operations")
-        # inv(G_t), then G_b W, then (G_b W) inv(G_t), all written out.
-        j00, j01 = det_top * int(rotation_top[1, 1]), -det_top * int(rotation_top[0, 1])
-        j10, j11 = -det_top * int(rotation_top[1, 0]), det_top * int(rotation_top[0, 0])
-        x00 = rotation_bottom[0, 0] * w00 + rotation_bottom[0, 1] * w10
-        x01 = rotation_bottom[0, 0] * w01 + rotation_bottom[0, 1] * w11
-        x10 = rotation_bottom[1, 0] * w00 + rotation_bottom[1, 1] * w10
-        x11 = rotation_bottom[1, 0] * w01 + rotation_bottom[1, 1] * w11
-        candidate = np.empty_like(keys)
-        candidate[:, 0] = keys[:, 0]
-        candidate[:, 1] = x00 * j00 + x01 * j10
-        candidate[:, 2] = x00 * j01 + x01 * j11
-        candidate[:, 3] = x10 * j00 + x11 * j10
-        candidate[:, 4] = x10 * j01 + x11 * j11
-        best = candidate if best is None else _lexicographic_min_pair(best, candidate)
-    assert best is not None
-    return best
+        inverse = determinant * np.array([[d, -b], [-c, a]], dtype=np.int64)
+        # Row-major vec(G W J) = (G kron J^T) vec(W).
+        images.append(np.kron(bottom[right], inverse.T))
+    entries = keys[:, 1:].T
+    growth = max(int(np.abs(image).sum(axis=1).max()) for image in images)
+    bits = (int(np.abs(entries).max()) * growth).bit_length() + 1
+    if 4 * bits <= 63:
+        weights = 1 << (bits * np.arange(3, -1, -1, dtype=np.int64))
+        best = None
+        for image in images:
+            coefficients = weights @ image
+            packed = coefficients[0] * entries[0]
+            for column in range(1, 4):
+                packed += coefficients[column] * entries[column]
+            best = packed if best is None else np.minimum(best, packed, out=best)
+        return np.stack([keys[:, 0], best], axis=1)
+    smallest = None
+    for image in images:
+        candidate = np.column_stack([keys[:, 0], (image @ entries).T])
+        smallest = candidate if smallest is None else _lexicographic_min_pair(smallest, candidate)
+    return smallest
 
 
 def _symmetry_combinations(
@@ -457,12 +368,9 @@ def _pair_orbit_keys(
     return best
 
 
-def _shape_mask(table: _Table, config: SearchConfig) -> np.ndarray:
-    keep = table.g22 <= (
-        config.max_aspect_ratio * config.max_aspect_ratio * table.g11 * (1.0 + _REL)
-    )
-    cosine = table.g12 / np.sqrt(table.g11 * table.g22)
+def _shape_mask(g11, g12, g22, config: SearchConfig) -> np.ndarray:
+    keep = g22 <= config.max_aspect_ratio * config.max_aspect_ratio * g11 * (1.0 + _REL)
+    cosine = g12 / np.sqrt(g11 * g22)
     lower_cosine = math.cos(math.radians(config.max_cell_angle_deg))
     upper_cosine = math.cos(math.radians(config.min_cell_angle_deg))
-    keep &= (cosine >= lower_cosine - _REL) & (cosine <= upper_cosine + _REL)
-    return keep
+    return keep & (cosine >= lower_cosine - _REL) & (cosine <= upper_cosine + _REL)

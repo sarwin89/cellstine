@@ -203,8 +203,8 @@ def run_find(
     ``max_candidates`` bounds how many candidates reach the results file: the
     whole Pareto front of size against strain is always kept and the remaining
     budget goes to the smallest cells, so a wide search reports the cells worth
-    building instead of every admissible supercell.  ``None`` or a nonpositive
-    value records all of them.
+    building instead of every admissible supercell.  Larger cells are then neither
+    listed nor counted.  ``None`` or a nonpositive value records all of them.
     """
 
     total_start = time.perf_counter()
@@ -298,19 +298,20 @@ def run_find(
     symmetric_fallback: str | None = None
     completed_config = requested_config
     try:
-        result = gram.search(requested_config)
+        result = gram.search_smallest(requested_config, int(max_candidates or 0))
         symmetric_used = bool(symmetric)
     except gram.SymmetricBranchUnavailable as exc:
         if not symmetric:
             raise
         symmetric_fallback = str(exc)
         completed_config = replace(requested_config, symmetric=False)
-        result = gram.search(completed_config)
+        result = gram.search_smallest(completed_config, int(max_candidates or 0))
     timings["search_s"] = time.perf_counter() - stage_start
     _notify(
         progress_callback,
         "search",
-        f"found {len(result)} candidate(s) in {timings['search_s']:.3f}s",
+        f"{'found' if result.stats.get('complete', True) else 'listed the smallest'} "
+        f"{len(result)} candidate(s) in {timings['search_s']:.3f}s",
     )
 
     _notify(progress_callback, "write", f"writing {result_path.name}")
